@@ -774,6 +774,106 @@ input,select,textarea{font-size:16px!important}
 #vaultLoginCard .admx-link{display:block;margin-top:14px;background:none;border:0;padding:6px 0;color:#1d4ed8;font-size:13px;cursor:pointer;text-decoration:underline}
 #vaultLoginCard .admx-foot{margin-top:14px;text-align:center;font-size:11px;letter-spacing:.04em;color:#64748b}
 </style>
+<style id="nx-nav-css">
+/* ===== MARS ERP enterprise navigation (navigation only; reuses existing theme colours) ===== */
+.nx-nav{display:block}
+.nx-nav a,.nx-collapse-btn{text-decoration:none}
+.nx-block{margin:0}
+.nx-sec,.nx-grp{position:relative}
+.nx-head{display:flex;align-items:center;gap:14px;width:100%;position:relative;min-height:46px;padding:10px 14px;border:0;border-radius:14px;background:transparent;color:#111c3d;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.nx-head:hover{background:#eaf4ff}
+.nx-head:focus-visible{outline:3px solid rgba(18,160,240,.45);outline-offset:2px}
+.nx-icw{position:relative;display:grid;place-items:center;flex:none}
+.nx-ic{width:20px;height:20px;color:#4a5a78;transition:color .2s}
+.nx-label{flex:1;min-width:0;line-height:1.3}
+.nx-chev{flex:none;margin-left:auto;color:#6b7a90;transition:transform .25s}
+.nx-open>.nx-head>.nx-chev{transform:rotate(90deg)}
+.nx-alertdot{display:none;position:absolute;top:-3px;right:-4px;width:8px;height:8px;border-radius:50%;background:#dc2626;border:2px solid #fff;box-sizing:content-box}
+.nx-head.nx-l2 .nx-alertdot{position:static;margin-left:6px;border:0}
+.nx-alert>.nx-head .nx-alertdot{display:block}
+.nx-sec.nx-has-active>.nx-head{background:#eaf6ff;color:#0a64c8}
+.nx-sec.nx-has-active>.nx-head .nx-ic{color:#0b9df5}
+.nx-sec.nx-has-active>.nx-head::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:#0b9df5}
+/* expand / collapse animation */
+.nx-sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+.nx-open>.nx-sub{grid-template-rows:1fr}
+.nx-sub>.nx-sub-in{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .26s;position:relative;padding:0 0 0 18px}
+.nx-open>.nx-sub>.nx-sub-in{visibility:visible;transition-delay:0s;padding-top:2px;padding-bottom:6px}
+.nx-sub-in::before{content:"";position:absolute;left:23px;top:4px;bottom:10px;width:1px;background:var(--m-line,#e1eaf6)}
+.nx-sub .nx-sub .nx-sub-in{padding-left:14px}
+.nx-sub .nx-sub .nx-sub-in::before{left:19px}
+.nx-fly-title{display:none}
+/* leaves */
+.nx-sub .nav-item{min-height:38px;padding:8px 12px 8px 14px;margin:1px 0;font-size:13.5px;font-weight:600;gap:10px;border-radius:12px;color:#26324f;position:relative}
+.nx-sub .nav-item::after{display:none}
+.nx-sub .nav-item:hover{background:#eaf4ff;color:#0f172a}
+.nx-sub .nav-item.active{color:#fff}
+.nx-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#b6c3d6;transition:background .2s}
+.nx-leaf.active .nx-dot{background:#fff}
+.nx-soon{flex:none;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;border:1px solid var(--m-line,#e1eaf6);border-radius:99px;padding:1px 6px;margin-left:auto}
+.nx-leaf.active .nx-soon{color:#fff;border-color:rgba(255,255,255,.55)}
+.nx-head.nx-l2{min-height:38px;padding:8px 12px 8px 14px;font-size:13.5px;font-weight:600;color:#26324f;gap:10px;border-radius:12px;margin:1px 0}
+.nx-grp.nx-has-active>.nx-head{color:#0a64c8}
+.nx-head.nx-l2 .nx-chev{width:14px;height:14px}
+.nx-block>.nav-group{padding-top:12px}
+.nx-util .nav-item{border-radius:14px}
+.nx-collapse-btn{display:none}
+/* tooltip */
+#nxTip{position:fixed;z-index:120;pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .15s,transform .15s;background:#0b1b3a;color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(11,27,58,.25)}
+#nxTip.show{opacity:1;transform:none}
+/* breadcrumb */
+.nx-crumb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:20px;font-size:12px;font-weight:600;color:var(--m-mut,#5b6b7f)}
+.nx-crumb a{color:#0a64c8;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.nx-crumb a:hover{text-decoration:underline}
+.nx-crumb .sep{color:#94a3b8}
+.nx-crumb .cur{color:#111c3d;font-weight:700}
+/* desktop: sticky collapsible sidebar */
+@media (min-width:901px){
+  #sidebar{position:sticky!important;top:var(--nx-top,65px)!important;align-self:flex-start;height:calc(100vh - var(--nx-top,65px))!important;min-height:0!important;width:290px!important;padding:12px!important;overflow-y:auto!important;overflow-x:hidden;transition:width .28s cubic-bezier(.4,0,.2,1);scrollbar-width:thin;border-radius:0!important;box-shadow:none!important}
+  #sidebar>button.lg\:hidden{display:none}
+  .nx-collapse-btn{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 14px;border:1px solid var(--m-line,#e1eaf6);border-radius:14px;background:#fff;color:#4a5a78;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .nx-collapse-btn:hover{background:#eaf4ff;color:#0f172a}
+  .nx-collapse-btn svg{flex:none;transition:transform .25s}
+  #sidebar.nx-collapsed{width:76px!important;padding:12px 10px!important}
+  .nx-collapsed .nx-head{justify-content:center;padding:12px 0}
+  .nx-collapsed .nx-head>.nx-label,.nx-collapsed .nx-head>.nx-chev{display:none}
+  .nx-collapsed .nav-group{font-size:0;padding:0;margin:10px 10px;height:1px;background:var(--m-line,#e1eaf6)}
+  .nx-collapsed .nx-block:first-child>.nav-group{display:none}
+  .nx-collapsed .nx-util .nav-item{justify-content:center;padding:12px 0}
+  .nx-collapsed .nx-util .nav-item::after{display:none}
+  .nx-collapsed .nx-util .nav-item>.nx-label,.nx-collapsed .nx-util .nav-item>span[id$="Badge"]{display:none}
+  .nx-collapsed .nx-collapse-btn{justify-content:center;padding:10px 0}
+  .nx-collapsed .nx-collapse-btn>.nx-label{display:none}
+  .nx-collapsed .nx-collapse-btn svg{transform:rotate(180deg)}
+  .nx-collapsed>.mt-8,.nx-collapsed>.mt-auto{display:none}
+  .nx-collapsed .nx-sec>.nx-sub{display:none}
+  .nx-collapsed .nx-sec.nx-fly>.nx-head{background:#eaf4ff}
+  .nx-collapsed .nx-sec.nx-fly>.nx-sub{display:block;position:fixed;z-index:90;width:272px;max-height:calc(100vh - 84px);overflow-y:auto;background:#fff;border:1px solid var(--m-line,#e1eaf6);border-radius:16px;box-shadow:0 20px 50px rgba(11,27,58,.18);padding:8px}
+  .nx-collapsed .nx-sec.nx-fly>.nx-sub>.nx-sub-in{visibility:visible;overflow:visible;padding:0}
+  .nx-collapsed .nx-sec.nx-fly>.nx-sub>.nx-sub-in::before{display:none}
+  .nx-collapsed .nx-fly-title{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#94a3b8;padding:6px 10px}
+}
+/* mobile / tablet: slide-in drawer */
+@media (max-width:900px){
+  #sidebar{top:var(--nx-top,65px)!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-104%);transition:transform .28s cubic-bezier(.4,0,.2,1)}
+  #sidebar.nx-open-m{transform:none}
+  #sidebarBackdrop{transition:opacity .26s}
+  .nx-sub .nav-item{min-height:42px}
+}
+.nx-init *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.nx-sub,.nx-sub-in,#sidebar,.nx-chev,#sidebarBackdrop{transition:none!important}}
+
+/* search + filter */
+.nx-search{position:relative;margin:2px 0 6px}
+.nx-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#6b7a90;pointer-events:none}
+.nx-search input{width:100%;height:40px;padding:0 12px 0 36px;border:1px solid var(--m-line,#e1eaf6);border-radius:14px;background:#fff;color:#111c3d;font:inherit;font-size:13px;font-weight:600;outline:none;transition:border-color .2s,box-shadow .2s}
+.nx-search input:focus{border-color:#0b9df5;box-shadow:0 0 0 3px rgba(18,160,240,.2)}
+.nx-fo{display:none!important}
+.nx-searching .nx-sub{grid-template-rows:1fr!important}
+.nx-searching .nx-sub>.nx-sub-in{visibility:visible!important;padding-top:2px;padding-bottom:6px}
+@media (min-width:901px){.nx-collapsed .nx-search{display:none}}
+
+</style>
 </head>
 <body>
 <div id="appOpenSplash" style="position:fixed;inset:0;z-index:200000;background:#ffffff;">
@@ -1085,7 +1185,7 @@ input,select,textarea{font-size:16px!important}
   <header class="topbar no-print sticky top-0 z-50">
     <div class="topbar-inner max-w-[1600px] mx-auto px-5 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <button class="lg:hidden w-10 h-10 rounded-xl bg-blue-50 text-navy grid place-items-center" onclick="toggleMobileMenu()" aria-label="Menu">
+        <button id="nxMenuBtn" class="w-10 h-10 rounded-xl bg-blue-50 text-navy grid place-items-center" onclick="nxToggle()" aria-label="Toggle navigation" aria-expanded="true">
           <svg class="vic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="mars-logo-img topbar-logo-img" role="img" aria-label="Mars Structure Limited"></div>
@@ -1124,31 +1224,7 @@ input,select,textarea{font-size:16px!important}
         <svg class="vic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg> Close Menu
       </button>
       
-      <nav class="space-y-1">
-        <div class="nav-group">Overview</div>
-        <a href="javascript:void(0)" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><svg class="vic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
-        <div class="nav-group">Stock</div>
-        <a href="javascript:void(0)" class="nav-item" data-page="entry" onclick="showPage('entry')"><svg class="vic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Stock Entry</a>
-        <a href="javascript:void(0)" class="nav-item" data-page="transfers" onclick="showPage('transfers')"><svg class="vic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg> Transfers <span id="trBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a>
-        <a href="javascript:void(0)" class="nav-item admin-only" data-page="verify" onclick="showPage('verify')"><svg class="vic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg> Physical Check</a>
-        <div class="nav-group">Procurement</div>
-        <a href="javascript:void(0)" class="nav-item" data-page="requisition" onclick="showPage('requisition')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg> Requisition <span id="rqBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a>
-        <a href="javascript:void(0)" class="nav-item" data-page="track" onclick="showPage('track')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg> Track Requisition</a>
-        <a href="javascript:void(0)" class="nav-item" data-page="suppliers" onclick="showPage('suppliers')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1-5h16l1 5M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg> Suppliers</a>
-        <a href="javascript:void(0)" class="nav-item" data-page="purchaseorders" onclick="showPage('purchaseorders')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg> Purchase Orders</a>
-        <div class="nav-group">Workshop</div>
-        <a href="javascript:void(0)" class="nav-item" data-page="shutter" onclick="showPage('shutter')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg> Shuttering</a>
-        <div class="nav-group">Accounts</div>
-        <a href="javascript:void(0)" class="nav-item" data-page="accounts" onclick="showPage('accounts')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg> Bills &amp; Payments</a>
-        <div class="nav-group" id="ngReports">Reports</div>
-        <a href="javascript:void(0)" class="nav-item" data-page="print" onclick="showPage('print')"><svg class="vic" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6M9 9h1"/></svg> Reports</a>
-        <div class="nav-group">Admin &amp; Account</div>
-        <a href="javascript:void(0)" class="nav-item admin-only" onclick="openAdminSettings('apps')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/></svg> Admin Panel <span id="idBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a>
-        <a href="javascript:void(0)" class="nav-item" id="pushNav" onclick="pushEnable(true)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg> Enable phone alerts</a>
-        <div id="acctNav" style="display:none"><a href="javascript:void(0)" class="nav-item" onclick="marsProfile()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profile</a>
-        <a href="javascript:void(0)" class="nav-item" onclick="marsChangePw()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg> Change Password</a>
-        <a href="javascript:void(0)" class="nav-item" onclick="marsLogout()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg> Logout</a></div>
-      </nav>
+      <div class="nx-search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="nxSearch" type="search" placeholder="Find a menu…" aria-label="Search menu" autocomplete="off"></div><nav id="nxNav" class="nx-nav" aria-label="Main navigation"><div class="nx-block"><div class="nav-group">Overview</div><div class="nx-sec" data-nx-id="dash" data-nx-label="Dashboard"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Dashboard</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Dashboard</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="executive-dashboard" data-nx-label="Executive Dashboard" data-nx-page="dashboard" data-nx-need="dashboard"><span class="nx-dot"></span><span class="nx-label">Executive Dashboard</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="operations-dashboard" data-nx-label="Operations Dashboard" data-nx-page="nxsoon" data-nx-need="dashboard" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Operations Dashboard</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="procurement-dashboard" data-nx-label="Procurement Dashboard" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Procurement Dashboard</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="inventory-dashboard" data-nx-label="Inventory Dashboard" data-nx-page="dashboard" data-nx-need="dashboard" data-nx-scroll="stockOverviewCard"><span class="nx-dot"></span><span class="nx-label">Inventory Dashboard</span></a></div></div></div></div><div class="nx-block"><div class="nav-group">Operations</div><div class="nx-sec" data-nx-id="proj" data-nx-label="Project Management"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Project Management</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Project Management</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="project-overview" data-nx-label="Project Overview" data-nx-page="nxsoon" data-nx-need="dashboard" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Project Overview</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="project-master" data-nx-label="Project Master" data-nx-act="admin:projects" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Project Master</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="project-progress" data-nx-label="Project Progress" data-nx-page="nxsoon" data-nx-need="dashboard" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Project Progress</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="site-monitoring" data-nx-label="Site Monitoring" data-nx-page="nxsoon" data-nx-need="dashboard" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Site Monitoring</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="project-reports" data-nx-label="Project Reports" data-nx-page="nxsoon" data-nx-need="print" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Project Reports</span><span class="nx-soon">Soon</span></a></div></div></div><div class="nx-sec" data-nx-id="proc" data-nx-label="Procurement &amp; Purchasing"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Procurement &amp; Purchasing</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Procurement &amp; Purchasing</div><div class="nx-grp" data-nx-id="proc.purchase-requisition" data-nx-label="Purchase Requisition"><button type="button" class="nx-head nx-l2" aria-expanded="false"><span class="nx-label">Purchase Requisition</span><i class="nx-alertdot"></i><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="new-requisition" data-nx-label="New Requisition" data-nx-page="requisition" data-nx-need="requisition"><span class="nx-dot"></span><span class="nx-label">New Requisition</span><span id="rqBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="track-requisition" data-nx-label="Track Requisition" data-nx-page="track" data-nx-need="track"><span class="nx-dot"></span><span class="nx-label">Track Requisition</span></a></div></div></div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="request-for-quotation-rfq" data-nx-label="Request for Quotation (RFQ)" data-nx-page="track" data-nx-need="track"><span class="nx-dot"></span><span class="nx-label">Request for Quotation (RFQ)</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="supplier-management" data-nx-label="Supplier Management" data-nx-page="suppliers" data-nx-need="suppliers"><span class="nx-dot"></span><span class="nx-label">Supplier Management</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="quotation-comparison" data-nx-label="Quotation Comparison" data-nx-page="track" data-nx-need="track"><span class="nx-dot"></span><span class="nx-label">Quotation Comparison</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="comparative-statement" data-nx-label="Comparative Statement" data-nx-page="track" data-nx-need="track"><span class="nx-dot"></span><span class="nx-label">Comparative Statement</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="purchase-order" data-nx-label="Purchase Order" data-nx-page="purchaseorders" data-nx-need="purchaseorders"><span class="nx-dot"></span><span class="nx-label">Purchase Order</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="local-purchase" data-nx-label="Local Purchase" data-nx-page="entry" data-nx-need="entry" data-nx-entry="direct"><span class="nx-dot"></span><span class="nx-label">Local Purchase</span></a></div></div></div><div class="nx-sec" data-nx-id="inv" data-nx-label="Inventory &amp; Store Management"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Inventory &amp; Store Management</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Inventory &amp; Store Management</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="stock-overview" data-nx-label="Stock Overview" data-nx-page="dashboard" data-nx-need="dashboard" data-nx-scroll="stockOverviewCard"><span class="nx-dot"></span><span class="nx-label">Stock Overview</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="stock-ledger" data-nx-label="Stock Ledger" data-nx-page="print" data-nx-need="print"><span class="nx-dot"></span><span class="nx-label">Stock Ledger</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="material-receipt-mrr" data-nx-label="Material Receipt (MRR)" data-nx-page="track" data-nx-need="track"><span class="nx-dot"></span><span class="nx-label">Material Receipt (MRR)</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="material-issue" data-nx-label="Material Issue" data-nx-page="entry" data-nx-need="entry" data-nx-entry="issue"><span class="nx-dot"></span><span class="nx-label">Material Issue</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="material-transfer" data-nx-label="Material Transfer" data-nx-page="transfers" data-nx-need="transfers"><span class="nx-dot"></span><span class="nx-label">Material Transfer</span><span id="trBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="gate-pass" data-nx-label="Gate Pass" data-nx-page="entry" data-nx-need="entry" data-nx-entry="gatepass"><span class="nx-dot"></span><span class="nx-label">Gate Pass</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="physical-stock-verification" data-nx-label="Physical Stock Verification" data-nx-page="verify" data-nx-need="verify"><span class="nx-dot"></span><span class="nx-label">Physical Stock Verification</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="inventory-reports" data-nx-label="Inventory Reports" data-nx-page="print" data-nx-need="print"><span class="nx-dot"></span><span class="nx-label">Inventory Reports</span></a></div></div></div><div class="nx-sec" data-nx-id="wk" data-nx-label="Workshop Management"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Workshop Management</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Workshop Management</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="workshop-dashboard" data-nx-label="Workshop Dashboard" data-nx-page="shutter" data-nx-need="shutter"><span class="nx-dot"></span><span class="nx-label">Workshop Dashboard</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="shutter-measurement" data-nx-label="Shutter Measurement" data-nx-page="shutter" data-nx-need="shutter"><span class="nx-dot"></span><span class="nx-label">Shutter Measurement</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="material-consumption" data-nx-label="Material Consumption" data-nx-page="nxsoon" data-nx-need="shutter" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Material Consumption</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="workshop-production" data-nx-label="Workshop Production" data-nx-page="shutter" data-nx-need="shutter"><span class="nx-dot"></span><span class="nx-label">Workshop Production</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="repair-management" data-nx-label="Repair Management" data-nx-page="nxsoon" data-nx-need="shutter" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Repair Management</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="workshop-stock" data-nx-label="Workshop Stock" data-nx-page="nxsoon" data-nx-need="shutter" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Workshop Stock</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="workshop-reports" data-nx-label="Workshop Reports" data-nx-page="nxsoon" data-nx-need="shutter" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Workshop Reports</span><span class="nx-soon">Soon</span></a></div></div></div></div><div class="nx-block"><div class="nav-group">Finance &amp; Cost</div><div class="nx-sec" data-nx-id="acc" data-nx-label="Accounts &amp; Finance"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Accounts &amp; Finance</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Accounts &amp; Finance</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="bill-management" data-nx-label="Bill Management" data-nx-page="accounts" data-nx-need="accounts"><span class="nx-dot"></span><span class="nx-label">Bill Management</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="invoice-management" data-nx-label="Invoice Management" data-nx-page="nxsoon" data-nx-need="accounts" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Invoice Management</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="payment-processing" data-nx-label="Payment Processing" data-nx-page="accounts" data-nx-need="accounts"><span class="nx-dot"></span><span class="nx-label">Payment Processing</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="payment-voucher" data-nx-label="Payment Voucher" data-nx-page="accounts" data-nx-need="accounts"><span class="nx-dot"></span><span class="nx-label">Payment Voucher</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="expense-management" data-nx-label="Expense Management" data-nx-page="nxsoon" data-nx-need="accounts" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Expense Management</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="financial-reports" data-nx-label="Financial Reports" data-nx-page="nxsoon" data-nx-need="accounts" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Financial Reports</span><span class="nx-soon">Soon</span></a></div></div></div><div class="nx-sec" data-nx-id="boq" data-nx-label="BOQ &amp; Estimation"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h8"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">BOQ &amp; Estimation</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">BOQ &amp; Estimation</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="boq-management" data-nx-label="BOQ Management" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">BOQ Management</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="boq-vs-actual" data-nx-label="BOQ vs Actual" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">BOQ vs Actual</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="pwd-schedule-of-rates" data-nx-label="PWD Schedule of Rates" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">PWD Schedule of Rates</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="material-estimation" data-nx-label="Material Estimation" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Material Estimation</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="cost-analysis" data-nx-label="Cost Analysis" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Cost Analysis</span><span class="nx-soon">Soon</span></a></div></div></div></div><div class="nx-block"><div class="nav-group">Insights</div><div class="nx-sec" data-nx-id="rep" data-nx-label="Reports &amp; Analytics"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Reports &amp; Analytics</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Reports &amp; Analytics</div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="project-reports-2" data-nx-label="Project Reports" data-nx-page="nxsoon" data-nx-need="print" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Project Reports</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="procurement-reports" data-nx-label="Procurement Reports" data-nx-page="nxsoon" data-nx-need="purchaseorders" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Procurement Reports</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="inventory-reports-2" data-nx-label="Inventory Reports" data-nx-page="print" data-nx-need="print"><span class="nx-dot"></span><span class="nx-label">Inventory Reports</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="workshop-reports-2" data-nx-label="Workshop Reports" data-nx-page="nxsoon" data-nx-need="shutter" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Workshop Reports</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="financial-reports-2" data-nx-label="Financial Reports" data-nx-page="nxsoon" data-nx-need="accounts" data-nx-planned="1"><span class="nx-dot"></span><span class="nx-label">Financial Reports</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="advanced-analytics" data-nx-label="Advanced Analytics" data-nx-page="print" data-nx-need="print" data-nx-scroll="advancedTools"><span class="nx-dot"></span><span class="nx-label">Advanced Analytics</span></a></div></div></div></div><div class="nx-block"><div class="nav-group">System</div><div class="nx-sec" data-nx-id="adm" data-nx-label="Administration"><button type="button" class="nx-head" aria-expanded="false"><span class="nx-icw"><svg class="nx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><i class="nx-alertdot"></i></span><span class="nx-label">Administration</span><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><div class="nx-fly-title">Administration</div><div class="nx-grp" data-nx-id="adm.user-management" data-nx-label="User Management"><button type="button" class="nx-head nx-l2" aria-expanded="false"><span class="nx-label">User Management</span><i class="nx-alertdot"></i><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="accounts" data-nx-label="Accounts" data-nx-act="admin:users" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Accounts</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="engineers-roles" data-nx-label="Engineers &amp; Roles" data-nx-act="admin:engineers" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Engineers &amp; Roles</span></a></div></div></div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="roles-permissions" data-nx-label="Roles &amp; Permissions" data-nx-act="admin:access" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Roles &amp; Permissions</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="department-management" data-nx-label="Department Management" data-nx-page="nxsoon" data-nx-planned="1" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Department Management</span><span class="nx-soon">Soon</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="approval-workflow" data-nx-label="Approval Workflow" data-nx-page="nxsoon" data-nx-planned="1" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Approval Workflow</span><span class="nx-soon">Soon</span></a><div class="nx-grp" data-nx-id="adm.system-settings" data-nx-label="System Settings"><button type="button" class="nx-head nx-l2" aria-expanded="false"><span class="nx-label">System Settings</span><i class="nx-alertdot"></i><svg class="nx-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="nx-sub"><div class="nx-sub-in"><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="company-profile" data-nx-label="Company Profile" data-nx-act="admin:company" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Company Profile</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="low-stock-alert" data-nx-label="Low Stock Alert" data-nx-act="admin:alert" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Low Stock Alert</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="materials-units" data-nx-label="Materials &amp; Units" data-nx-act="admin:materials" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Materials &amp; Units</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="opening-stock" data-nx-label="Opening Stock" data-nx-act="admin:stock" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Opening Stock</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="id-applications" data-nx-label="ID Applications" data-nx-act="admin:apps" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">ID Applications</span></a><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="backup-restore" data-nx-label="Backup &amp; Restore" data-nx-act="admin:backup" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Backup &amp; Restore</span></a></div></div></div><a href="javascript:void(0)" class="nav-item nx-leaf" data-nx="audit-logs" data-nx-label="Audit Logs" data-nx-act="admin:log" data-nx-admin="1"><span class="nx-dot"></span><span class="nx-label">Audit Logs</span></a></div></div></div></div><div class="nx-block nx-util"><div class="nav-group">Account</div><a href="javascript:void(0)" class="nav-item admin-only" data-tip="Admin Panel" onclick="openAdminSettings('apps')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/></svg><span class="nx-label">Admin Panel</span> <span id="idBadge" class="hidden" style="background:#dc2626;color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px">0</span></a><a href="javascript:void(0)" class="nav-item" id="pushNav" data-tip="Enable phone alerts" onclick="pushEnable(true)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="nx-label">Enable phone alerts</span></a><div id="acctNav" style="display:none"><a href="javascript:void(0)" class="nav-item" data-tip="Profile" onclick="marsProfile()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="nx-label">Profile</span></a><a href="javascript:void(0)" class="nav-item" data-tip="Change Password" onclick="marsChangePw()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg><span class="nx-label">Change Password</span></a><a href="javascript:void(0)" class="nav-item" data-tip="Logout" onclick="marsLogout()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="nx-label">Logout</span></a></div></div></nav><button type="button" id="nxCollapseBtn" class="nx-collapse-btn" onclick="nxToggle()" data-tip="Expand sidebar" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg><span class="nx-label">Collapse menu</span></button>
       <div class="mt-8 p-3 rounded-xl bg-blue-50/60 border border-blue-100">
         <div class="text-xs font-bold text-navy">Firebase Stock Ledger</div>
         <p class="text-[11px] text-muted mt-1 leading-5">Entry edit/delete: <span data-edit-window-label>Admin only</span>.</p>
@@ -1158,6 +1234,14 @@ input,select,textarea{font-size:16px!important}
 
     <main class="main flex-1 page-pad p-5 md:p-7" id="dashboard">
       <div class="max-w-[1350px] mx-auto space-y-6">
+        <nav id="nxCrumb" class="nx-crumb no-print" aria-label="Breadcrumb"></nav>
+        <section id="nxSoonSection" class="card p-5 md:p-6 page-section page-hidden" data-page="nxsoon">
+          <div id="nxSoonPath" class="text-xs text-muted mb-1"></div>
+          <h2 id="nxSoonTitle" class="text-lg font-extrabold text-navy mb-1">Module</h2>
+          <p class="text-xs text-muted mb-3">This module is part of the MARS ERP roadmap. Its menu entry is ready, but the screen has not been built yet.</p>
+          <button type="button" class="btn-outline" onclick="showPage('dashboard')">Back to Dashboard</button>
+        </section>
+
 
         <section class="page-section" data-page="dashboard" id="mxHome"></section>
 
@@ -7884,6 +7968,262 @@ function init(){const s=$('accSection');if(!s)return;s.innerHTML=tpl();acKind();
   setInterval(()=>{fill();fillExtra();acFillRA();acNav();},1500);fill();setInterval(()=>{const k=(window.currentAccessRole||'')+'|'+(window.currentEngineerName||'')+'|'+role()+'|'+isAd();if(window.MARS_FIREBASE_AUTH_READY&&window.currentAccessRole&&k!==LK){LK=k;relisten();}},1200);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+</script>
+<script id="nx-nav-js">
+/* ===== MARS ERP enterprise navigation controller (navigation only) ===== */
+(function(){
+  if(window.__nxNav)return;window.__nxNav=true;
+  const SHOW_PLANNED_FOR_ALL=false; // true = every role sees the "Soon" roadmap items; false = admin only
+  const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+  const sb=$('#sidebar');if(!sb)return;
+  const LS='mars_nx_nav_v1',MOBILE=()=>window.innerWidth<=900;
+  const keyByPage={};
+  let st={collapsed:false,open:[]},curKey=null,lastKey=null,closeT=null,flyT=null,flySec=null;
+  try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){st.collapsed=!!j.collapsed;st.open=Array.isArray(j.open)?j.open:[];}}catch(e){}
+  const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}};
+  const LEAVES=$$('.nx-leaf');
+  const vis=el=>!el.classList.contains('nav-hidden');
+  const isAdm=()=>{try{return !!isAdmin;}catch(e){return false;}};
+  const collapsedDesk=()=>!MOBILE()&&sb.classList.contains('nx-collapsed');
+
+  /* soon placeholder must pass the role check */
+  const _ma=window.marsAllowed;
+  if(typeof _ma==='function')window.marsAllowed=function(p){return p==='nxsoon'?true:_ma.apply(this,arguments);};
+
+  /* ---- open / close sections (accordion on the top level) ---- */
+  function setOpen(el,on,noSave){
+    el.classList.toggle('nx-open',on);
+    const h=$(':scope>.nx-head',el);if(h)h.setAttribute('aria-expanded',on?'true':'false');
+    const id=el.dataset.nxId;st.open=st.open.filter(x=>x!==id);if(on)st.open.push(id);
+    if(on&&el.classList.contains('nx-sec')){
+      $$('.nx-sec.nx-open').forEach(o=>{if(o!==el){o.classList.remove('nx-open');const oh=$(':scope>.nx-head',o);if(oh)oh.setAttribute('aria-expanded','false');st.open=st.open.filter(x=>x!==o.dataset.nxId);}});
+    }
+    if(!noSave)save();
+  }
+
+  /* ---- collapse (desktop) / drawer (mobile) ---- */
+  function applyCollapsed(){
+    const c=st.collapsed&&!MOBILE();
+    sb.classList.toggle('nx-collapsed',c);
+    const b=$('#nxCollapseBtn');if(b){b.setAttribute('data-tip',c?'Expand sidebar':'Collapse sidebar');b.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');}
+    const m=$('#nxMenuBtn');if(m&&!MOBILE())m.setAttribute('aria-expanded',c?'false':'true');
+    if(!c)closeFly();
+  }
+  window.nxToggle=function(){
+    if(MOBILE()){window.toggleMobileMenu();return;}
+    st.collapsed=!st.collapsed;save();applyCollapsed();
+  };
+  window.toggleMobileMenu=function(force){
+    const bd=$('#sidebarBackdrop');
+    const open=typeof force==='boolean'?force:sb.style.display!=='block';
+    clearTimeout(closeT);
+    if(!MOBILE()&&open)return;
+    if(open){
+      Object.assign(sb.style,{display:'block',position:'fixed',left:'0',top:'var(--nx-top,65px)',zIndex:'70',height:'calc(100vh - var(--nx-top,65px))',overflowY:'auto'});
+      void sb.offsetWidth;sb.classList.add('nx-open-m');
+      if(bd){bd.style.display='block';bd.style.opacity='0';requestAnimationFrame(()=>{bd.style.opacity='1';});}
+      const m=$('#nxMenuBtn');if(m)m.setAttribute('aria-expanded','true');
+    }else{
+      sb.classList.remove('nx-open-m');if(bd)bd.style.opacity='0';
+      const m=$('#nxMenuBtn');if(m)m.setAttribute('aria-expanded','false');
+      closeT=setTimeout(()=>{sb.style.display='none';if(bd)bd.style.display='none';},260);
+    }
+  };
+
+  /* ---- collapsed-mode fly-out ---- */
+  function placeFly(sec){
+    const head=$(':scope>.nx-head',sec),sub=$(':scope>.nx-sub',sec),r=head.getBoundingClientRect(),sr=sb.getBoundingClientRect();
+    sub.style.left=(sr.right+6)+'px';sub.style.top='0px';
+    const h=sub.offsetHeight;sub.style.top=Math.max(70,Math.min(r.top,window.innerHeight-h-12))+'px';
+  }
+  function openFly(sec){clearTimeout(flyT);if(flySec&&flySec!==sec)closeFly();flySec=sec;sec.classList.add('nx-fly');placeFly(sec);const h=$(':scope>.nx-head',sec);if(h)h.setAttribute('aria-expanded','true');}
+  function closeFly(){clearTimeout(flyT);if(flySec){flySec.classList.remove('nx-fly');const h=$(':scope>.nx-head',flySec);if(h)h.setAttribute('aria-expanded','false');flySec=null;}}
+
+  /* ---- tooltip for icon-only mode ---- */
+  const tip=document.createElement('div');tip.id='nxTip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+  function showTip(t){const r=t.getBoundingClientRect();tip.textContent=t.getAttribute('data-tip');tip.style.left=(r.right+10)+'px';tip.style.top=(r.top+r.height/2-14)+'px';tip.classList.add('show');}
+  const hideTip=()=>tip.classList.remove('show');
+  sb.addEventListener('mouseover',e=>{
+    if(!collapsedDesk())return;
+    const t=e.target.closest('[data-tip]');if(t)showTip(t);else hideTip();
+    const sec=e.target.closest('.nx-sec');
+    if(sec){if(sec!==flySec)openFly(sec);else clearTimeout(flyT);}
+  });
+  sb.addEventListener('mouseout',e=>{
+    hideTip();
+    if(flySec&&!flySec.contains(e.relatedTarget)){clearTimeout(flyT);flyT=setTimeout(closeFly,220);}
+  });
+  sb.addEventListener('focusin',e=>{if(!collapsedDesk())return;const t=e.target.closest('[data-tip]');if(t)showTip(t);});
+  sb.addEventListener('focusout',hideTip);
+  document.addEventListener('click',e=>{if(flySec&&!flySec.contains(e.target))closeFly();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFly();hideTip();}});
+  sb.addEventListener('scroll',()=>{closeFly();hideTip();},{passive:true});
+
+  function topH(){return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nx-top'))||65;}
+  function scrollToId(id){
+    let n=0;(function t(){
+      const el=document.getElementById(id);
+      if(el&&el.offsetParent!==null){setTimeout(()=>{window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-topH()-12,behavior:'smooth'});},380);}
+      else if(n++<15)setTimeout(t,100);
+    })();
+  }
+  /* ---- real topbar height (no hard-coded 65px) ---- */
+  function setTop(){const h=$('.topbar');document.documentElement.style.setProperty('--nx-top',(h?Math.round(h.getBoundingClientRect().height):65)+'px');}
+  setTop();window.addEventListener('resize',setTop);
+  try{const h=$('.topbar');if(h&&window.ResizeObserver)new ResizeObserver(setTop).observe(h);}catch(e){}
+
+  /* ---- menu search ---- */
+  const nav=$('#nxNav'),qi=$('#nxSearch');
+  function filter(){
+    const q=(qi.value||'').trim().toLowerCase();
+    nav.classList.toggle('nx-searching',!!q);
+    LEAVES.forEach(l=>l.classList.toggle('nx-fo',!!q&&!l.dataset.nxLabel.toLowerCase().includes(q)));
+    $$('.nx-grp,.nx-sec').forEach(s=>s.classList.toggle('nx-fo',!!q&&!$$('.nx-leaf',s).some(l=>vis(l)&&!l.classList.contains('nx-fo'))));
+    $$('.nx-block').forEach(b=>{if(!b.classList.contains('nx-util'))b.classList.toggle('nx-fo',!!q&&!$$('.nx-sec',b).some(s=>!s.classList.contains('nx-fo')&&!s.classList.contains('nav-hidden')));});
+  }
+  if(qi){
+    qi.addEventListener('input',filter);
+    qi.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){qi.value='';filter();}
+      else if(e.key==='Enter'){const f=LEAVES.find(l=>vis(l)&&!l.classList.contains('nx-fo')&&l.closest('.nx-sec:not(.nx-fo)'));if(f&&qi.value.trim()){go(f);qi.value='';filter();}}
+    });
+  }
+
+  /* ---- keyboard navigation (arrows / Home / End) ---- */
+  sb.addEventListener('keydown',e=>{
+    const k=e.key;if(!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(k))return;
+    const ae=document.activeElement;
+    const items=$$('#sidebar .nx-head,#sidebar .nx-leaf').filter(x=>x.offsetParent!==null&&getComputedStyle(x).visibility!=='hidden');
+    if(ae===qi){if(k==='ArrowDown'&&items[0]){e.preventDefault();items[0].focus();}return;}
+    const i=items.indexOf(ae);if(i<0)return;
+    if(k==='ArrowDown'||k==='ArrowUp'||k==='Home'||k==='End'){
+      e.preventDefault();
+      const n=k==='Home'?0:k==='End'?items.length-1:Math.max(0,Math.min(items.length-1,i+(k==='ArrowDown'?1:-1)));
+      items[n].focus();return;
+    }
+    const el=ae.classList.contains('nx-head')?ae.parentElement:null;
+    if(k==='ArrowRight'&&el&&!el.classList.contains('nx-open')){e.preventDefault();if(collapsedDesk()&&el.classList.contains('nx-sec'))openFly(el);else setOpen(el,true);}
+    else if(k==='ArrowLeft'){
+      e.preventDefault();
+      if(el&&el.classList.contains('nx-open'))setOpen(el,false);
+      else{const par=ae.closest('.nx-grp,.nx-sec');const host=el?(el.parentElement.closest('.nx-grp,.nx-sec')):par;if(host){const h=$(':scope>.nx-head',host);if(h)h.focus();}}
+    }
+  });
+
+  /* ---- clicks ---- */
+  sb.addEventListener('click',function(e){
+    const head=e.target.closest('.nx-head');
+    if(head&&sb.contains(head)){
+      const el=head.parentElement;
+      if(collapsedDesk()&&el.classList.contains('nx-sec')){if(flySec===el)closeFly();else openFly(el);return;}
+      setOpen(el,!el.classList.contains('nx-open'));return;
+    }
+    const leaf=e.target.closest('.nx-leaf');
+    if(leaf){e.preventDefault();go(leaf);}
+  });
+  const byKey=k=>LEAVES.find(l=>l.dataset.nx===k);
+  function go(leaf){
+    closeFly();hideTip();
+    const act=leaf.dataset.nxAct;
+    if(act){if(MOBILE())window.toggleMobileMenu(false);try{openAdminSettings(act.split(':')[1]);}catch(x){}return;}
+    curKey=leaf.dataset.nx;keyByPage[leaf.dataset.nxPage]=curKey;
+    fillSoon(leaf);
+    showPage(leaf.dataset.nxPage);
+    const en=leaf.dataset.nxEntry;
+    if(en&&window.currentPage==='entry'){const sel=document.getElementById('entryType');
+      if(sel&&Array.from(sel.options).some(o=>o.value===en)){sel.value=en;try{if(typeof applyEntryType==='function')applyEntryType();}catch(x){}}}
+    const sc=leaf.dataset.nxScroll;
+    if(sc)scrollToId(sc);
+    sync();
+  }
+
+  /* ---- active highlight, auto-expand, breadcrumb ---- */
+  function fillSoon(leaf){
+    if(!leaf||!leaf.dataset.nxPlanned)return;
+    const t=$('#nxSoonTitle'),p=$('#nxSoonPath');
+    if(t)t.textContent=leaf.dataset.nxLabel;
+    if(p)p.textContent=pathOf(leaf).slice(0,-1).join(' › ');
+  }
+  function pathOf(leaf){
+    const out=[];let n=leaf.parentElement;
+    while(n&&n!==sb){if(n.dataset&&n.dataset.nxLabel&&(n.classList.contains('nx-sec')||n.classList.contains('nx-grp')))out.unshift(n.dataset.nxLabel);n=n.parentElement;}
+    out.push(leaf.dataset.nxLabel);return out;
+  }
+  function crumb(a){
+    const el=$('#nxCrumb');if(!el)return;el.textContent='';
+    const home=document.createElement('a');home.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home';
+    home.addEventListener('click',()=>showPage('dashboard'));el.appendChild(home);
+    const parts=a?pathOf(a):['Dashboard'];
+    parts.forEach((p,i)=>{const s=document.createElement('span');s.className='sep';s.textContent='›';el.appendChild(s);
+      const c=document.createElement('span');c.className=i===parts.length-1?'cur':'';c.textContent=p;el.appendChild(c);});
+  }
+  function sync(){
+    const p=window.currentPage||'dashboard';let a=null;
+    if(curKey){const l=byKey(curKey);if(l&&l.dataset.nxPage===p&&vis(l))a=l;}
+    if(!a&&keyByPage[p]){const l=byKey(keyByPage[p]);if(l&&vis(l))a=l;}
+    if(!a)a=LEAVES.find(l=>l.dataset.nxPage===p&&vis(l)&&!l.dataset.nxPlanned);
+    if(a)fillSoon(a);
+    LEAVES.forEach(l=>{const on=l===a;l.classList.toggle('active',on);if(on)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current');});
+    $$('.nx-sec,.nx-grp').forEach(s=>s.classList.toggle('nx-has-active',!!a&&s.contains(a)));
+    const key=a?a.dataset.nx:'';
+    if(key!==lastKey){lastKey=key;
+      if(a){let n=a.parentElement;const chain=[];while(n&&n!==sb){if(n.classList&&(n.classList.contains('nx-sec')||n.classList.contains('nx-grp')))chain.unshift(n);n=n.parentElement;}
+        chain.forEach(c=>{if(!c.classList.contains('nx-open'))setOpen(c,true,true);});save();}
+      crumb(a);
+    }
+  }
+
+  /* ---- role-aware visibility (replaces the old sibling-based filter) ---- */
+  window.marsApplyNav=function(){
+    try{
+      $$('.mobile-bottom button[data-page]').forEach(el=>el.classList.toggle('nav-hidden',!window.marsAllowed(el.getAttribute('data-page'))));
+      const adm=isAdm();
+      LEAVES.forEach(l=>{
+        let ok=true;
+        if(l.dataset.nxAdmin)ok=adm;
+        else{if(l.dataset.nxPlanned&&!SHOW_PLANNED_FOR_ALL&&!adm)ok=false;
+          if(ok&&l.dataset.nxNeed)ok=window.marsAllowed(l.dataset.nxNeed);}
+        l.classList.toggle('nav-hidden',!ok);
+      });
+      $$('.nx-grp').forEach(g=>g.classList.toggle('nav-hidden',!$$('.nx-leaf',g).some(vis)));
+      $$('.nx-sec').forEach(g=>g.classList.toggle('nav-hidden',!$$('.nx-leaf',g).some(vis)));
+      $$('.nx-block').forEach(b=>{if(!b.classList.contains('nx-util'))b.classList.toggle('nav-hidden',!$$('.nx-sec',b).some(s=>!s.classList.contains('nav-hidden')));});
+      $$('.nx-sec,.nx-grp').forEach(s=>{const has=$$('span[id$="Badge"]',s).some(b=>!b.classList.contains('hidden')&&getComputedStyle(b).display!=='none');s.classList.toggle('nx-alert',has);});
+      sync();
+    }catch(e){}
+  };
+
+  /* ---- keep sidebar in step with every page change (menu, buttons, bottom bar) ---- */
+  const _sp=window.showPage;
+  if(typeof _sp==='function'){
+    window.showPage=function(page){
+      const r=_sp.apply(this,arguments);
+      if(window.currentPage!=='nxsoon'||!curKey){/* keep curKey only for placeholder pages */}
+      if(window.currentPage!==page&&curKey){const l=byKey(curKey);if(l&&l.dataset.nxPage!==window.currentPage)curKey=null;}
+      try{sync();}catch(e){}
+      return r;
+    };
+  }
+
+  /* ---- resize between drawer and fixed sidebar ---- */
+  let wasMobile=MOBILE();
+  window.addEventListener('resize',()=>{
+    const m=MOBILE();if(m===wasMobile){if(flySec)closeFly();return;}
+    wasMobile=m;
+    if(!m){['display','position','left','top','zIndex','height','overflowY'].forEach(k=>{sb.style[k]='';});sb.classList.remove('nx-open-m');
+      const bd=$('#sidebarBackdrop');if(bd){bd.style.display='none';bd.style.opacity='';}}
+    applyCollapsed();
+  });
+
+  /* ---- init ---- */
+  sb.classList.add('nx-init');
+  st.open.forEach(id=>{const el=document.querySelector('[data-nx-id="'+id+'"]');if(el)setOpen(el,true,true);});
+  applyCollapsed();
+  window.marsApplyNav();
+  if(!$$('.nx-sec.nx-open').length){const f=$('.nx-sec:not(.nav-hidden)');if(f)setOpen(f,true,true);}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sb.classList.remove('nx-init')));
+})();
+
 </script>
 <!-- ===== Back-button navigation (phone Back goes to the previous page, not out of the app) ===== -->
 <script>
