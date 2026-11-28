@@ -896,6 +896,72 @@ input,select,textarea{font-size:16px!important}
 .nx-av img{object-position:50% 18%;image-rendering:auto}
 .nx-avbtn:hover .nx-av{box-shadow:0 0 0 2px #0a64c8,0 4px 12px rgba(10,100,200,.3)}
 
+/* =====================================================================
+   PREMIUM POLISH (screen only) — Dynamics 365 / Oracle / shadcn feel.
+   Same MARS colours; refined rendering, tables, buttons, fields, scrollbars, mobile.
+   Print / PDF tables are excluded on purpose.
+   ===================================================================== */
+@media screen{
+  html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  svg{shape-rendering:geometricPrecision}
+  img{image-rendering:auto}
+  td,th,.field,.btn{font-variant-numeric:tabular-nums}
+
+  /* cards: crisp 1px border + layered, softer shadow */
+  .card{border:1px solid #e1eaf6;border-radius:18px;box-shadow:0 1px 2px rgba(11,27,58,.05),0 8px 24px rgba(24,90,190,.06);transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease}
+  .card[onclick],a.card,button.card{cursor:pointer}
+  .card[onclick]:hover,a.card:hover,button.card:hover{border-color:#cfe0f6;box-shadow:0 2px 4px rgba(11,27,58,.06),0 14px 32px rgba(24,90,190,.12);transform:translateY(-2px)}
+
+  /* buttons: tactile hover / press */
+  .btn{border-radius:12px;font-weight:700;letter-spacing:.005em;transition:transform .15s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,filter .2s ease}
+  .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(24,90,190,.18)}
+  .btn:active:not(:disabled){transform:translateY(0) scale(.98);box-shadow:none}
+
+  /* inputs */
+  .field{border:1px solid #d5e0ef;background:#fff;border-radius:12px;transition:border-color .2s,box-shadow .2s,background-color .2s}
+  .field:hover{border-color:#b6cbe6}
+  .field:focus{border-color:#0b9df5;box-shadow:0 0 0 4px rgba(18,160,240,.18);background:#fff}
+  .field-label{letter-spacing:.01em}
+
+  /* modals */
+  .modal-box{border-radius:20px;box-shadow:0 1px 2px rgba(11,27,58,.08),0 30px 70px rgba(11,27,58,.28)}
+
+  /* ---- enterprise data grid ---- */
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table){border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) :is(th){position:sticky;top:0;z-index:1;background:#f4f8fe;color:#4a5a78;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px;border-bottom:1px solid #e1eaf6;white-space:nowrap}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) :is(td){padding:12px 14px;border-bottom:1px solid #edf2fa;color:#1f2a44;vertical-align:middle;transition:background-color .15s ease}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) tbody tr:hover td{background:#f3f9ff}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) tbody tr:last-child td{border-bottom:0}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) tr[onclick]{cursor:pointer}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) tr[onclick]:active td{background:#e6f2ff}
+  .table-wrap{border:1px solid #e1eaf6;border-radius:16px;background:#fff;max-height:72vh}
+
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) th{text-align:left}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) :is(th,td)[align=right]{text-align:right}
+  :is(main,.modal-box,.card,.table-wrap) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) :is(th,td)[align=center]{text-align:center}
+  .table-wrap>table{width:100%}
+
+  /* refined scrollbars */
+  *{scrollbar-width:thin;scrollbar-color:#c6d5ea transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#c6d5ea;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#9db6d6;background-clip:content-box;border:2px solid transparent}
+}
+@media screen and (max-width:900px){
+  /* mobile: inputs never trigger iOS zoom, comfortable tap targets, tables scroll sideways inside the page */
+  .field,input.field,select.field,textarea.field{font-size:16px;min-height:48px}
+  .btn{min-height:46px}
+  .card{border-radius:16px}
+  .card[onclick]:hover,a.card:hover,button.card:hover{transform:none}
+  :is(main,.modal-box,.card) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  :is(main,.modal-box,.card) table:not(.pdf-table):not(.it):not(.tot):not(.mt):not(.ft):not(.fd-mat-table) :is(th,td){padding:11px 12px;white-space:nowrap}
+  .table-wrap{max-height:none;border-radius:14px}
+  .modal-box{border-radius:20px 20px 0 0}
+}
+@media (hover:none){.btn:hover:not(:disabled){transform:none;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.card,.btn,.field,td{transition:none!important}.card[onclick]:hover,.btn:hover{transform:none!important}}
+
 </style>
 </head>
 <body>
