@@ -1064,6 +1064,49 @@ input,select,textarea{font-size:16px!important}
 .nd-ok{display:flex;align-items:center;gap:8px;padding:14px 4px;font-size:12.5px;color:#475569}
 @media (max-width:900px){.nd-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nd-kpis-s{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---- reference-style panels, charts, trend, work-process, FAB ---- */
+.nd-ph{padding:13px 16px}
+.nd-ph h3{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#4a5a78}
+.nd-ph-r{display:inline-flex;align-items:center;gap:10px}
+.nd-info{width:18px;height:18px;border-radius:50%;background:#e8eef7;color:#6b7a90;font:700 11px/18px Georgia,serif;text-align:center;cursor:help;flex:none}
+.nd-kpi-d{margin-top:6px;font-size:11px;color:#6b7a90}
+.nd-tr{font-weight:800}.nd-tr-g{color:#16a34a}.nd-tr-r{color:#dc2626}
+.nd-bc{display:flex;gap:8px;height:190px}
+.nd-bc-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;width:38px;padding-bottom:22px;font-size:10px;color:#8a98ac;text-align:right}
+.nd-bc-p{position:relative;flex:1;min-width:0}
+.nd-bc-g{position:absolute;left:0;right:0;top:6px;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.nd-bc-g i{display:block;height:1px;background:#edf2fa}
+.nd-bc-b{position:absolute;inset:6px 0 0 0;display:flex;gap:6px}
+.nd-bc-c{flex:1;min-width:0;display:flex;flex-direction:column}
+.nd-bc-s{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:calc(100% - 22px)}
+.nd-bc-s b{display:block;flex:1;max-width:26px;border-radius:5px 5px 0 0;min-height:0;transition:height .3s}
+.nd-bc-c>span,.nd-bc-x span{height:22px;line-height:22px;text-align:center;font-size:10.5px;color:#6b7a90}
+.nd-lc{position:absolute;left:0;right:0;top:6px;bottom:22px}
+.nd-lc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nd-dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#fff;border:2px solid #0b9df5;box-sizing:border-box}
+.nd-bc-x{position:absolute;left:0;right:0;bottom:0;display:flex}
+.nd-bc-x span{flex:1}
+.nd-wp td,.nd-wp th{white-space:nowrap}
+.nd-click-row{cursor:pointer}
+.nd-st{font-size:12px;font-weight:700}
+.nd-st-green{color:#16a34a}.nd-st-amber{color:#d97706}.nd-st-red{color:#dc2626}.nd-st-blue{color:#2563eb}.nd-st-purple{color:#7c3aed}
+.nd-sbc{width:14px;padding:0!important;text-align:right}
+.nd-sbar{display:inline-block;width:6px;height:26px;border-radius:2px;vertical-align:middle}
+.nd-sb-green{background:#2dc4a7}.nd-sb-amber{background:#fbbf24}.nd-sb-red{background:#f87171}.nd-sb-blue{background:#60a5fa}.nd-sb-purple{background:#a78bfa}
+.nd-fab{position:fixed;right:22px;bottom:22px;z-index:60;flex-direction:column;gap:10px}
+.nd-fab button{width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(135deg,#12a0f0,#0a64c8);box-shadow:0 8px 20px rgba(10,100,200,.35);display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.nd-fab button:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 26px rgba(10,100,200,.45)}
+@media (max-width:900px){
+  .nd-fab{display:none!important}
+  .nd-bc{height:170px}.nd-bc-y{width:32px}
+  .nd-table{font-size:12px}
+  .nd-table:not(.nd-wp) th,.nd-table:not(.nd-wp) td{white-space:normal!important;padding:9px 8px!important}
+  .nd-table:not(.nd-wp) th{font-size:10px;letter-spacing:.03em}
+}
+/* opaque top bar + bottom bar: no text bleeding through behind them */
+.topbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (max-width:900px){.mobile-bottom{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
 </style>
 </head>
 <body>
@@ -8573,9 +8616,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'};
   const TONE={blue:'#2563eb',amber:'#d97706',red:'#dc2626',green:'#16a34a',purple:'#7c3aed',teal:'#0d9488'};
   const kpi=(o)=>{const col=TONE[o.tone||'blue'],go=o.go&&allowed(o.go)?o.go:'';
-    return '<div class="nd-kpi'+(go?' nd-click':'')+'"'+(go?' data-go="'+go+'" tabindex="0" role="link"':'')+' style="--c:'+col+'"><div class="nd-kpi-t"><div class="nd-kpi-l">'+esc(o.label)+'</div><div class="nd-kpi-v">'+o.value+'</div><div class="nd-kpi-s">'+(o.sub||'')+'</div></div><div class="nd-kpi-i">'+ic(P[o.icon],col)+'</div></div>';};
+    return '<div class="nd-kpi'+(go?' nd-click':'')+'"'+(go?' data-go="'+go+'" tabindex="0" role="link"':'')+' style="--c:'+col+'"><div class="nd-kpi-t"><div class="nd-kpi-l">'+esc(o.label)+'</div><div class="nd-kpi-v">'+o.value+'</div><div class="nd-kpi-s">'+(o.sub||'')+'</div>'+(o.delta||'')+'</div><div class="nd-kpi-i">'+ic(P[o.icon],col)+'</div></div>';};
   const panel=(title,body,o)=>{o=o||{};const lk=o.link&&allowed(o.link[1])?'<a class="nd-link" data-go="'+o.link[1]+'" tabindex="0">'+esc(o.link[0])+' ›</a>':'';
-    return '<div class="nd-panel'+(o.wide?' nd-w2':'')+'"><div class="nd-ph"><h3>'+esc(title)+'</h3>'+lk+'</div><div class="nd-pb">'+body+'</div></div>';};
+    const inf=o.info?'<span class="nd-info" title="'+esc(o.info)+'" aria-label="'+esc(o.info)+'">i</span>':'';
+    return '<div class="nd-panel'+(o.wide?' nd-w2':'')+'"><div class="nd-ph"><h3>'+esc(title)+'</h3><span class="nd-ph-r">'+lk+inf+'</span></div><div class="nd-pb">'+body+'</div></div>';};
   const empty=m=>'<div class="nd-empty">'+esc(m)+'</div>';
   const pill=(t,tone)=>'<span class="nd-pill nd-p-'+tone+'">'+esc(t)+'</span>';
   const tbl=(cols,rows)=>rows.length?'<div class="nd-tw"><table class="nd-table"><thead><tr>'+cols.map(c=>'<th'+(c[1]?' align="'+c[1]+'"':'')+'>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td'+(cols[i][1]?' align="'+cols[i][1]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':null;
@@ -8599,7 +8643,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!c.ents.length)return empty('No ledger entries yet — add a stock entry to see movement.');
     const by={};c.ents.forEach(e=>{const d=e.dateStr||'';if(!d)return;const x=by[d]||(by[d]={r:0,o:0});x.r+=(+e.procQty||0)+(+e.recQty||0);x.o+=(+e.trQty||0)+(+e.issueQty||0);});
     const ds=Object.keys(by).sort().slice(-14),mx=Math.max(1,...ds.map(d=>Math.max(by[d].r,by[d].o)));
-    return '<div class="nd-chart">'+ds.map(d=>'<div class="nd-col" title="'+esc(d)+' · in '+num(by[d].r)+' · out '+num(by[d].o)+'"><div class="nd-bars"><i class="in" style="height:'+Math.max(2,by[d].r/mx*100)+'%"></i><i class="out" style="height:'+Math.max(2,by[d].o/mx*100)+'%"></i></div><div class="nd-cx">'+esc(d.slice(5).replace('-','/'))+'</div></div>').join('')+'</div><div class="nd-chartleg"><span><i class="in"></i>Received</span><span><i class="out"></i>Issued / transferred</span></div>';
+    return '<div class="nd-chart">'+ds.map((d,i)=>'<div class="nd-col" title="'+esc(d)+' · in '+num(by[d].r)+' · out '+num(by[d].o)+'"><div class="nd-bars"><i class="in" style="height:'+Math.max(2,by[d].r/mx*100)+'%"></i><i class="out" style="height:'+Math.max(2,by[d].o/mx*100)+'%"></i></div><div class="nd-cx">'+(i%2===0?esc(d.slice(5).replace('-','/')):'&nbsp;')+'</div></div>').join('')+'</div><div class="nd-chartleg"><span><i class="in"></i>Received</span><span><i class="out"></i>Issued / transferred</span></div>';
   }
   function recent(c,n){
     const act=[],when=ms=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
@@ -8643,28 +8687,94 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return tbl([['Project'],['Open req','right'],['Awaiting delivery','right'],['Transfers','right'],['PO value','right']],rows)||empty('No project activity yet.');
   }
 
+
+  /* ---------- time buckets + charts ---------- */
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const pad=n=>String(n).padStart(2,'0');
+  const mkey=ms=>{const d=new Date(ms||0);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
+  const dkey=ms=>{const d=new Date(ms||0);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+  const months=n=>{const o=[],t=new Date();for(let i=n-1;i>=0;i--){const x=new Date(t.getFullYear(),t.getMonth()-i,1);o.push({k:x.getFullYear()+'-'+pad(x.getMonth()+1),l:MN[x.getMonth()]});}return o;};
+  const dayList=n=>{const o=[],t=new Date();t.setHours(0,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(t.getTime()-i*864e5);o.push({k:dkey(x.getTime()),l:DN[x.getDay()]});}return o;};
+  const niceMax=mx=>{const p=Math.pow(10,Math.floor(Math.log10(mx)));return ([1,2,2.5,5,10].find(f=>f*p>=mx)||10)*p;};
+  const short=t=>{t=+t||0;if(t>=1e7)return (t/1e7).toFixed(t%1e7?1:0)+'Cr';if(t>=1e5)return (t/1e5).toFixed(t%1e5?1:0)+'L';if(t>=1e3)return (t/1e3).toFixed(t%1e3?1:0)+'k';return String(Math.round(t*10)/10);};
+  const legend=s=>'<div class="nd-chartleg">'+s.map(x=>'<span><i style="background:'+x.c+'"></i>'+esc(x.n)+'</span>').join('')+'</div>';
+  function barChart(ms,series,fmt){
+    const mx=Math.max(0,...ms.flatMap(m=>m.v));if(!mx)return empty('No data in the last 6 months yet.');
+    const top=niceMax(mx),f=fmt||short,tk=[1,.75,.5,.25,0].map(t=>f(top*t));
+    return '<div class="nd-bc"><div class="nd-bc-y">'+tk.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="nd-bc-p"><div class="nd-bc-g">'+'<i></i>'.repeat(5)+'</div><div class="nd-bc-b">'
+      +ms.map(m=>'<div class="nd-bc-c" title="'+esc(m.l+': '+m.v.map((v,i)=>series[i].n+' '+f(v)).join(' · '))+'"><div class="nd-bc-s">'+m.v.map((v,i)=>'<b style="height:'+(v?Math.max(2,v/top*100):0)+'%;background:'+series[i].c+'"></b>').join('')+'</div><span>'+esc(m.l)+'</span></div>').join('')
+      +'</div></div></div>'+legend(series);
+  }
+  const smooth=p=>{if(p.length<2)return '';let d='M'+p[0][0]+' '+p[0][1];
+    for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c,cl=y=>Math.max(0,Math.min(100,y));
+      d+=' C'+(b[0]+(c[0]-a[0])/6)+' '+cl(b[1]+(c[1]-a[1])/6)+','+(c[0]-(e[0]-b[0])/6)+' '+cl(c[1]-(e[1]-b[1])/6)+','+c[0]+' '+c[1];}return d;};
+  function lineChart(ds,series){
+    const mx=Math.max(0,...series.flatMap(s=>s.v));if(!mx)return empty('No activity in the last 7 days.');
+    const top=niceMax(Math.max(4,mx)),n=ds.length,X=i=>(i+.5)/n*100,Y=v=>100-v/top*100;
+    const svg=series.map(s=>{const p=s.v.map((v,i)=>[X(i),Y(v)]),d=smooth(p);
+      return '<path d="'+d+' L'+p[n-1][0]+' 100 L'+p[0][0]+' 100 Z" fill="'+s.c+'" opacity=".08"/><path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';}).join('');
+    const dots=series.map(s=>s.v.map((v,i)=>'<i class="nd-dot" title="'+esc(s.n+': '+v)+'" style="left:'+X(i)+'%;top:'+Y(v)+'%;border-color:'+s.c+'"></i>').join('')).join('');
+    return '<div class="nd-bc"><div class="nd-bc-y">'+[1,.75,.5,.25,0].map(t=>'<span>'+short(top*t)+'</span>').join('')+'</div><div class="nd-bc-p"><div class="nd-bc-g">'+'<i></i>'.repeat(5)+'</div><div class="nd-lc"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+svg+'</svg>'+dots+'</div><div class="nd-bc-x">'+ds.map(d=>'<span>'+d.l+'</span>').join('')+'</div></div></div>'+legend(series);
+  }
+  const trend=(cur,prev,goodUp)=>{cur=+cur||0;prev=+prev||0;if(!cur&&!prev)return '<div class="nd-kpi-d"><span class="nd-tr-t">No data last month</span></div>';
+    const up=cur>=prev,good=goodUp===false?!up:up,p=prev?Math.abs((cur-prev)/prev*100).toFixed(1)+'%':'new';
+    if(cur===prev)return '<div class="nd-kpi-d"><span class="nd-tr-t">Same as last month</span></div>';
+    return '<div class="nd-kpi-d"><span class="nd-tr nd-tr-'+(good?'g':'r')+'">'+(up?'▲':'▼')+' '+p+'</span> <span class="nd-tr-t">since last month</span></div>';};
+  function mstats(c){
+    const M=months(6),ix={};M.forEach((m,i)=>ix[m.k]=i);const z=()=>M.map(()=>0);
+    const o={M,po:z(),rq:z(),rec:z(),out:z()};
+    c.apos.forEach(p=>{const i=ix[mkey(p.createdAt)];if(i!=null)o.po[i]+=(+p.total||0);});
+    c.reqs.forEach(r=>{const i=ix[mkey(r.createdAt)];if(i!=null)o.rq[i]++;});
+    c.ents.forEach(e=>{const i=ix[String(e.dateStr||'').slice(0,7)];if(i!=null){o.rec[i]+=(+e.procQty||0)+(+e.recQty||0);o.out[i]+=(+e.trQty||0)+(+e.issueQty||0);}});
+    return o;
+  }
+  function wstats(c){
+    const D=dayList(7),ix={};D.forEach((d,i)=>ix[d.k]=i);const z=()=>D.map(()=>0);const o={D,rq:z(),po:z(),en:z(),tr:z()};
+    c.reqs.forEach(r=>{const i=ix[dkey(r.createdAt)];if(i!=null)o.rq[i]++;});
+    c.pos.forEach(p=>{const i=ix[dkey(p.createdAt)];if(i!=null)o.po[i]++;});
+    c.trs.forEach(t=>{const i=ix[dkey(t.createdAt||t.at)];if(i!=null)o.tr[i]++;});
+    c.ents.forEach(e=>{const i=ix[String(e.dateStr||'')];if(i!=null)o.en[i]++;});
+    return o;
+  }
+  const reqStatus=r=>r.stage==='closed'?['Done','green']:r.stage==='rejected'?['Rejected','red']:(r.stage==='dpm'||r.stage==='ed')?['Pending approval','amber']:r.stage==='procurement'?['In procurement','blue']:r.stage==='delivery'?['Awaiting delivery','purple']:['Open','amber'];
+  function workProcess(c,n){
+    const rows=c.reqs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,n||8);
+    if(!rows.length)return empty('No requisitions yet.');
+    const go=allowed('track')?' data-go="track" tabindex="0" class="nd-click-row"':'';
+    return '<div class="nd-tw"><table class="nd-table nd-wp"><thead><tr><th>SL</th><th>Requisition</th><th>Project</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>'
+      +rows.map((r,i)=>{const s=reqStatus(r),d=new Date(r.createdAt||0);
+        return '<tr'+go+'><td>'+(i+1)+'</td><td><b>'+esc(r.no)+'</b></td><td>'+esc(r.prjNo)+'</td><td>'+d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+'</td><td><span class="nd-st nd-st-'+s[1]+'">'+s[0]+'</span></td><td class="nd-sbc"><span class="nd-sbar nd-sb-'+s[1]+'"></span></td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  const reqDonut=c=>donut([{l:'Pending approval',v:c.by('dpm').length+c.by('ed').length,c:'#d97706'},{l:'In procurement',v:c.by('procurement').length,c:'#2563eb'},{l:'Awaiting delivery',v:c.by('delivery').length,c:'#7c3aed'},{l:'Done',v:c.reqs.filter(r=>r.stage==='closed').length,c:'#16a34a'},{l:'Rejected',v:c.reqs.filter(r=>r.stage==='rejected').length,c:'#dc2626'}],c.reqs.length,'Requisitions');
+
   /* ---------- the four dashboards ---------- */
   const BODY={
     'nxdash-exec':c=>{
-      const k1=[kpi({label:'Open requisitions',value:c.open.length,sub:(c.by('dpm').length+c.by('ed').length)+' awaiting approval',tone:'blue',icon:'list',go:'track'}),
+      const m=mstats(c),w=wstats(c),L=5;
+      const k1=[kpi({label:'Open requisitions',value:c.open.length,sub:(c.by('dpm').length+c.by('ed').length)+' awaiting approval',tone:'blue',icon:'list',go:'track',delta:trend(m.rq[L],m.rq[L-1])}),
         kpi({label:'Delayed over 24h',value:c.delayed.length,sub:c.delayed.length?'Needs follow-up':'All on time',tone:c.delayed.length?'red':'green',icon:'warn',go:'track'}),
         kpi({label:'With procurement',value:c.by('procurement').length,sub:'Purchasing in progress',tone:'purple',icon:'cart',go:'track'}),
         kpi({label:'Awaiting delivery',value:c.awaiting,sub:'Items purchased, not received',tone:'amber',icon:'truck',go:'track'}),
-        kpi({label:'PO value · this month',value:money(c.poMonthVal),sub:c.poMonth.length+' approved PO'+(c.poMonth.length===1?'':'s'),tone:'green',icon:'money',go:'purchaseorders'}),
+        kpi({label:'PO value · this month',value:money(c.poMonthVal),sub:c.poMonth.length+' approved PO'+(c.poMonth.length===1?'':'s'),tone:'green',icon:'money',go:'purchaseorders',delta:trend(m.po[L],m.po[L-1])}),
         kpi({label:'Pending transfers',value:c.pt.length,sub:'Stock moves to approve',tone:'teal',icon:'swap',go:'transfers'})].join('');
-      const k2=[kpi({label:'Received · this month',value:num(c.recMonth),sub:'Stock in',tone:'green',icon:'box',go:'print'}),
+      const k2=[kpi({label:'Received · this month',value:num(c.recMonth),sub:'Stock in',tone:'green',icon:'box',go:'print',delta:trend(m.rec[L],m.rec[L-1])}),
         kpi({label:'Received · this year',value:num(c.recYear),sub:'Stock in',tone:'blue',icon:'box',go:'print'}),
         kpi({label:'Total ledger entries',value:c.ents.length,sub:c.ent7+' in the last 7 days',tone:'purple',icon:'pen',go:'entry'}),
         kpi({label:'Transferred · 7 days',value:num(c.tr7),sub:'Between projects',tone:'amber',icon:'swap',go:'transfers'})].join('');
-      const mt=c.mats.slice().sort((a,b)=>b.bal-a.bal).slice(0,8).map(m=>[esc(m.name),'<span class="nd-num">'+num(m.bal)+'</span>',esc(m.unit)]);
-      return '<div class="nd-kpis">'+k1+'</div>'+quick()+'<div class="nd-kpis nd-kpis-s">'+k2+'</div><div class="nd-grid">'
+      const mt=c.mats.slice().sort((a,b)=>b.bal-a.bal).slice(0,8).map(x=>[esc(x.name),'<span class="nd-num">'+num(x.bal)+'</span>',esc(x.unit)]);
+      return '<div class="nd-kpis">'+k1+'</div><div class="nd-grid">'
+        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,v:[m.po[i]]})),[{n:'Approved PO value',c:'#0b9df5'}],short),{info:'Approved purchase order value for each of the last 6 months.',link:['POs','purchaseorders']})
+        +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Purchase orders',c:'#7c3aed',v:w.po},{n:'Stock entries',c:'#f59e0b',v:w.en}]),{info:'Requisitions, purchase orders and stock entries created per day, last 7 days.'})
+        +panel('Requisition status',reqDonut(c),{info:'All requisitions grouped by where they are now.',link:['Track','track']})+'</div>'
+        +quick()+'<div class="nd-kpis nd-kpis-s">'+k2+'</div><div class="nd-grid">'
+        +panel('Work process',workProcess(c,8),{wide:true,link:['View all','track'],info:'Latest requisitions and their current status.'})
         +panel('Needs your action',tasks(c))
         +panel('Delayed over 24 hours'+(c.delayed.length?' ('+c.delayed.length+')':''),attention(c,5),{link:['View all','track']})
         +panel('Requisition pipeline',pipeline(c),{link:['Track','track']})
         +panel('Spend by project (approved POs)',hbars(spendByPrj(c),'#2563eb',money)||empty('No approved purchase orders yet.'),{link:['Purchase orders','purchaseorders']})
-        +panel('By project',projTable(c),{wide:true})
         +panel('Stock movement · last 14 days',chart14(c),{link:['Ledger','print']})
         +panel('Materials',tbl([['Material'],['Balance','right'],['Unit']],mt)||empty('No materials recorded yet.'),{link:['Add entry','entry']})
+        +panel('By project',projTable(c),{wide:true})
         +panel('Recent activity',recent(c,6),{wide:true,link:['View all','track']})+'</div>';},
     'nxdash-ops':c=>{
       const prjs=new Set();c.open.forEach(r=>prjs.add(r.prjNo));c.ents.forEach(e=>prjs.add(e.prjNo));
@@ -8678,9 +8788,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         aw=c.reqs.filter(r=>r.prjNo===p).reduce((a,r)=>a+(r.items||[]).filter(i=>i.state==='purchased').length,0),
         tp=c.pt.filter(t=>t.fromPrj===p||t.toPrj===p).length,pv=c.apos.filter(x=>x.prjNo===p).reduce((a,x)=>a+(+x.total||0),0),al=c.alerts.filter(x=>x.prj===p).length;
         return [esc(p),o.length,d?pill(d,'red'):'0',aw,tp,money(pv),al?pill(al,'amber'):'0'];});
+      const w=wstats(c);
       return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
-        +panel('Project overview',tbl([['Project'],['Open req','right'],['Delayed','right'],['Awaiting','right'],['Transfers','right'],['PO value','right'],['Alerts','right']],rows.map(r=>r.map((x,i)=>i?'<span class="nd-num">'+x+'</span>':x)))||empty('No project activity yet.'),{wide:true})
+        +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Transfers',c:'#0d9488',v:w.tr},{n:'Stock entries',c:'#f59e0b',v:w.en}]),{info:'Requisitions, transfers and stock entries per day, last 7 days.'})
+        +panel('Requisition status',reqDonut(c),{link:['Track','track']})
         +panel('Requisition pipeline',pipeline(c),{link:['Track','track']})
+        +panel('Project overview',tbl([['Project'],['Open req','right'],['Delayed','right'],['Awaiting','right'],['Transfers','right'],['PO value','right'],['Alerts','right']],rows.map(r=>r.map((x,i)=>i?'<span class="nd-num">'+x+'</span>':x)))||empty('No project activity yet.'),{wide:true})
+        +panel('Work process',workProcess(c,8),{wide:true,link:['View all','track']})
         +panel('Needs attention',attention(c,5),{link:['View all','track']})+'</div>';},
     'nxdash-proc':c=>{
       const sup={};c.apos.forEach(o=>{const s=String((o.supplier&&o.supplier.name)||(typeof o.supplier==='string'?o.supplier:'')||'Unassigned').trim()||'Unassigned';sup[s]=(sup[s]||0)+(+o.total||0);});
@@ -8689,20 +8803,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         kpi({label:'POs pending approval',value:c.pendPO,sub:c.pendCS+' comparative statement'+(c.pendCS===1?'':'s')+' pending',tone:'amber',icon:'pen',go:'purchaseorders'}),
         kpi({label:'Approved POs to send',value:c.toSend,sub:'Not yet sent to supplier',tone:'blue',icon:'list',go:'purchaseorders'}),
         kpi({label:'Awaiting delivery',value:c.awaiting,sub:'Items purchased, not received',tone:'teal',icon:'truck',go:'track'}),
-        kpi({label:'PO value · this month',value:money(c.poMonthVal),sub:c.poMonth.length+' approved PO'+(c.poMonth.length===1?'':'s'),tone:'green',icon:'money',go:'purchaseorders'}),
+        kpi({label:'PO value · this month',value:money(c.poMonthVal),sub:c.poMonth.length+' approved PO'+(c.poMonth.length===1?'':'s'),tone:'green',icon:'money',go:'purchaseorders',delta:trend(mstats(c).po[5],mstats(c).po[4])}),
         kpi({label:'Suppliers used',value:sups.filter(s=>s.l!=='Unassigned').length,sub:'On approved POs',tone:'blue',icon:'user',go:'suppliers'})].join('');
       const atP=c.by('procurement').map(r=>({r,ms:Date.now()-lastAt(r)})).sort((a,b)=>b.ms-a.ms).slice(0,8);
       const aw=c.reqs.map(r=>({r,n:(r.items||[]).filter(i=>i.state==='purchased').length})).filter(x=>x.n).slice(0,8);
       const st3=['pending','approved','rejected'].map((s,i)=>({l:['Pending','Approved','Rejected'][i],v:c.pos.filter(o=>(o.status||'approved')===s).length,c:['#d97706','#16a34a','#dc2626'][i]}));
+      const m=mstats(c),w=wstats(c);
       return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
-        +panel('Requisitions at procurement',tbl([['Requisition'],['Project'],['Items','right'],['Waiting','right']],atP.map(x=>[esc(x.r.no),esc(x.r.prjNo),'<span class="nd-num">'+(x.r.items||[]).length+'</span>','<span class="nd-num">'+(x.ms>STUCK?pill(age(x.ms),x.ms>7*24*H?'red':'amber'):age(x.ms))+'</span>']))||empty('Nothing waiting at procurement.'),{link:['Track','track'],wide:true})
+        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,v:[m.po[i]]})),[{n:'Approved PO value',c:'#7c3aed'}],short),{info:'Approved purchase order value per month, last 6 months.',link:['POs','purchaseorders']})
+        +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Purchase orders',c:'#7c3aed',v:w.po}]),{info:'New requisitions and purchase orders per day.'})
         +panel('Purchase order status',donut(st3,c.pos.length,'POs'),{link:['Open','purchaseorders']})
+        +panel('Requisitions at procurement',tbl([['Requisition'],['Project'],['Items','right'],['Waiting','right']],atP.map(x=>[esc(x.r.no),esc(x.r.prjNo),'<span class="nd-num">'+(x.r.items||[]).length+'</span>','<span class="nd-num">'+(x.ms>STUCK?pill(age(x.ms),x.ms>7*24*H?'red':'amber'):age(x.ms))+'</span>']))||empty('Nothing waiting at procurement.'),{link:['Track','track'],wide:true})
         +panel('Top suppliers by PO value',hbars(sups.slice(0,6),'#7c3aed',money)||empty('No approved purchase orders yet.'),{link:['Suppliers','suppliers']})
         +panel('Awaiting delivery',tbl([['Requisition'],['Project'],['Items','right']],aw.map(x=>[esc(x.r.no),esc(x.r.prjNo),'<span class="nd-num">'+x.n+'</span>']))||empty('No items are waiting for delivery.'),{link:['Track','track'],wide:true})+'</div>';},
     'nxdash-inv':c=>{
       const k=[kpi({label:'Materials tracked',value:c.mats.length,sub:'Across selected projects',tone:'blue',icon:'box'}),
         kpi({label:'Entries · last 7 days',value:c.ent7,sub:'Ledger activity',tone:'purple',icon:'pen',go:'entry'}),
-        kpi({label:'Received · this month',value:num(c.recMonth),sub:'Purchased + received qty',tone:'green',icon:'truck',go:'print'}),
+        kpi({label:'Received · this month',value:num(c.recMonth),sub:'Purchased + received qty',tone:'green',icon:'truck',go:'print',delta:trend(mstats(c).rec[5],mstats(c).rec[4])}),
         kpi({label:'Issued / transferred',value:num(c.outMonth),sub:'This month',tone:'amber',icon:'swap',go:'print'}),
         kpi({label:'Stock alerts',value:c.alerts.length,sub:c.alerts.length?'Low or negative balance':'Stock healthy',tone:c.alerts.length?'red':'green',icon:'warn'}),
         kpi({label:'Pending transfers',value:c.pt.length,sub:'Awaiting approval',tone:'teal',icon:'swap',go:'transfers'})].join('');
@@ -8710,8 +8827,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const mt=c.mats.slice().sort((a,b)=>b.bal-a.bal).slice(0,8).map(m=>[esc(m.name),'<span class="nd-num">'+num(m.bal)+'</span>',esc(m.unit)]);
       const tr=c.pt.slice(0,5).map(t=>'<div class="nd-li"><div class="nd-lic">'+ic(P.swap,TONE.teal)+'</div><div class="nd-lim"><div class="nd-lit">'+esc(t.fromPrj)+' → '+esc(t.toPrj)+'</div><div class="nd-lis">'+age(Date.now()-(t.createdAt||t.at||Date.now()))+' ago</div></div>'+pill('Pending','amber')+'</div>').join('');
       const re=c.ents.map((e,i)=>({e,i})).sort((a,b)=>String(b.e.dateStr||'').localeCompare(String(a.e.dateStr||''))||b.i-a.i).slice(0,6).map(x=>{const e=x.e;return [esc(e.dateStr||''),esc(e.prjNo),esc(e.material||''),'<span class="nd-num">'+num((+e.procQty||0)+(+e.recQty||0))+'</span>','<span class="nd-num">'+num((+e.trQty||0)+(+e.issueQty||0))+'</span>'];});
+      const m=mstats(c),w=wstats(c);
       return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
-        +panel('Stock movement · last 14 days',chart14(c),{wide:true,link:['Ledger','print']})
+        +panel('Monthly stock movement',barChart(m.M.map((x,i)=>({l:x.l,v:[m.rec[i],m.out[i]]})),[{n:'Received',c:'#0b9df5'},{n:'Issued / transferred',c:'#f59e0b'}],short),{info:'Quantity received vs issued/transferred per month.',link:['Ledger','print']})
+        +panel('Weekly entries',lineChart(w.D,[{n:'Stock entries',c:'#f59e0b',v:w.en},{n:'Transfers',c:'#0d9488',v:w.tr}]),{info:'Stock entries and transfers per day, last 7 days.'})
+        +panel('Stock movement · last 14 days',chart14(c),{link:['Ledger','print']})
         +panel('Stock alerts',al?'<div class="nd-list">'+al+'</div>':empty('No low or negative stock.'))
         +panel('Balance by material',tbl([['Material'],['Balance','right'],['Unit']],mt)||empty('No materials recorded yet.'),{link:['Ledger','print']})
         +panel('Pending transfers',tr?'<div class="nd-list">'+tr+'</div>':empty('No transfers waiting.'),{link:['Transfers','transfers']})
@@ -8769,8 +8889,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // keep the old "Project Check Status" card (admin) on the Operations dashboard
   (function(){const b=document.getElementById('checkStatusBody'),ops=document.getElementById('nxDashOps');
     if(b&&ops){const card=b.closest('.card');if(card){card.dataset.page='nxdash-ops';ops.appendChild(card);}}})();
+  const fab=document.createElement('div');fab.className='nd-fab';fab.style.display='none';
+  [['entry','Stock entry',P.pen],['transfers','Transfer',P.swap],['requisition','Requisition',P.list]].forEach(a=>{
+    const b=document.createElement('button');b.type='button';b.title=a[1];b.setAttribute('aria-label',a[1]);b.dataset.fab=a[0];b.innerHTML=ic(a[2],'#fff');
+    b.addEventListener('click',()=>showPage(a[0]));fab.appendChild(b);});
+  document.body.appendChild(fab);
+  const syncFab=()=>{fab.style.display=PAGES[window.currentPage]?'flex':'none';Array.from(fab.children).forEach(b=>{b.style.display=allowed(b.dataset.fab)?'':'none';});};
   setInterval(()=>{
-    const cp=window.currentPage;
+    const cp=window.currentPage;syncFab();
     let ready=false;try{ready=!!(window.currentAccessRole||isAdmin);}catch(e){ready=!!window.currentAccessRole;}
     if(cp==='dashboard'&&ready){showPage('nxdash-exec');return;}
     if(PAGES[cp]&&!document.hidden)render(cp);
