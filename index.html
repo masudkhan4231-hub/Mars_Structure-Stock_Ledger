@@ -1107,6 +1107,38 @@ input,select,textarea{font-size:16px!important}
 .topbar{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (max-width:900px){.mobile-bottom{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 
+/* ---- section tabs (Dynamics-style) ---- */
+[data-sec][hidden]{display:none!important}
+.nd-tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid #e1eaf6;margin:0 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nd-tabs::-webkit-scrollbar{display:none}
+.nd-tab{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:0;background:transparent;color:#5b6b7f;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:color .15s,background .15s;border-radius:10px 10px 0 0}
+.nd-tab:hover{color:#0a64c8;background:#f3f9ff}
+.nd-tab.on{color:#0a64c8}
+.nd-tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#12a0f0,#0a64c8)}
+.nd-tab:focus-visible{outline:3px solid rgba(18,160,240,.45);outline-offset:-3px}
+.nd-tb{display:none;min-width:18px;padding:1px 6px;border-radius:99px;background:#e8eef7;color:#26324f;font-size:10.5px;font-weight:800;font-style:normal;text-align:center}
+.nd-tb-r{background:#fdecec;color:#b91c1c}
+/* ---- Excel-style chart tooltip ---- */
+#ndTT{position:fixed;z-index:130;pointer-events:none;min-width:150px;max-width:260px;background:#0b1b3a;color:#fff;border-radius:10px;padding:9px 11px;box-shadow:0 12px 30px rgba(11,27,58,.35);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#ndTT.show{opacity:1;transform:none}
+.nd-tt-t{font-size:12px;font-weight:800;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.18)}
+.nd-tt-r{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.7}
+.nd-tt-r i{flex:none;width:9px;height:9px;border-radius:2px}
+.nd-tt-r span{flex:1;color:#cdd9ee}
+.nd-tt-r b{font-weight:800;font-variant-numeric:tabular-nums}
+[data-tt]{cursor:crosshair}
+.nd-bc-c:hover{background:rgba(10,100,200,.07);border-radius:8px}
+.nd-col:hover{background:rgba(10,100,200,.07);border-radius:6px}
+.nd-hb:hover .nd-hb-b i{filter:brightness(1.12)}
+.nd-hb{border-radius:8px}
+.nd-seg{pointer-events:stroke;transition:stroke-width .12s}
+.nd-seg:hover{stroke-width:6.5}
+.nd-lz{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;z-index:2}
+.nd-lz i{flex:1;transition:background .1s;border-radius:6px}
+.nd-lz i:hover{background:rgba(10,100,200,.08);box-shadow:inset 0 0 0 1px rgba(10,100,200,.15)}
+@media (max-width:900px){.nd-tab{padding:0 12px;font-size:12.5px}}
+.nd-dc{pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -8543,10 +8575,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     'nxdash-proc':{id:'nxDashProc',title:'Procurement Dashboard',sub:'Requisitions at procurement, purchase orders and deliveries.',need:'purchaseorders',acts:[['Purchase orders','purchaseorders'],['Suppliers','suppliers'],['Track requisition','track']]},
     'nxdash-inv':{id:'nxDashInv',title:'Inventory Dashboard',sub:'Stock movement, balances, alerts and transfers.',need:'dashboard',acts:[['Add entry','entry'],['View ledger','print'],['Transfers','transfers']]}
   };
-  const st={filter:'all'},last={};
+  const st={filter:'all',tab:(function(){try{return JSON.parse(localStorage.getItem('mars_nd_tabs')||'{}');}catch(e){return {};}})()},last={};
+  let CUR='';
   const _ma=window.marsAllowed;
   if(typeof _ma==='function')window.marsAllowed=function(p){return PAGES[p]?_ma.call(this,PAGES[p].need):_ma.apply(this,arguments);};
   const allowed=p=>{try{return !window.marsAllowed||marsAllowed(p);}catch(e){return true;}};
+
+
+  const TABS={
+    'nxdash-exec':[['overview','Overview'],['work','Requisitions'],['spend','Purchasing & Spend'],['stock','Stock'],['activity','Activity']],
+    'nxdash-ops':[['overview','Overview'],['projects','Projects & Work']],
+    'nxdash-proc':[['overview','Overview'],['requisitions','Requisitions & Delivery'],['suppliers','Suppliers']],
+    'nxdash-inv':[['overview','Overview'],['stock','Stock & Alerts'],['ledger','Ledger & Transfers']]};
+  const SECMAP={
+    'nxdash-exec':[['Monthly PO','overview'],['Weekly activity','overview'],['Requisition status','overview'],['Work process','work'],['Needs your action','work'],['Delayed','work'],['Requisition pipeline','work'],['Spend by','spend'],['By project','spend'],['Stock movement','stock'],['Materials','stock'],['Recent activity','activity']],
+    'nxdash-ops':[['Weekly activity','overview'],['Requisition status','overview'],['Requisition pipeline','overview'],['Project overview','projects'],['Work process','projects'],['Needs attention','projects']],
+    'nxdash-proc':[['Monthly PO','overview'],['Weekly activity','overview'],['Purchase order status','overview'],['Requisitions at','requisitions'],['Awaiting delivery','requisitions'],['Top suppliers','suppliers']],
+    'nxdash-inv':[['Monthly stock','overview'],['Weekly entries','overview'],['Stock movement','stock'],['Stock alerts','stock'],['Balance by','stock'],['Pending transfers','ledger'],['Recent ledger','ledger']]};
 
   /* ---------- data ---------- */
   const H=3600000,STUCK=24*H;
@@ -8557,12 +8602,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const money=n=>{n=+n||0;if(n>=1e7)return '৳ '+(n/1e7).toFixed(2)+' Cr';if(n>=1e5)return '৳ '+(n/1e5).toFixed(2)+' Lac';return '৳ '+n.toLocaleString('en-IN',{maximumFractionDigits:0});};
   const num=n=>(+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
   const scopeList=()=>window.currentEngineerAllowedProjects||null;
+  const projList=()=>{try{return (typeof projectDatabase!=='undefined'?projectDatabase:[]).map(p=>p.prjNo).filter(Boolean);}catch(e){return [];}};
   function raw(){
-    const al=scopeList();const ok=p=>!al||al.includes(p);
-    return{reqs:(window.marsReqs?marsReqs():[]).filter(r=>ok(r.prjNo)),pos:(window.marsPOs?marsPOs():[]).filter(o=>ok(o.prjNo)),
-      trs:(window.marsTransfers?marsTransfers():[]).filter(t=>ok(t.fromPrj)||ok(t.toPrj)),
-      ents:(typeof entries!=='undefined'&&Array.isArray(entries))?entries.filter(e=>ok(e.prjNo)):[],
-      css:(window.marsCS?marsCS():[]).filter(c=>ok(c.prjNo))};
+    const site=myRole()==='site',al=scopeList();
+    const okR=p=>!site||!al||al.includes(p);   // requisitions, POs, transfers: only Site Engineers are limited to assigned projects
+    const okE=p=>!al||al.includes(p);          // ledger entries follow the account's assigned projects
+    return{reqs:(window.marsReqs?marsReqs():[]).filter(r=>okR(r.prjNo)),pos:(window.marsPOs?marsPOs():[]).filter(o=>okR(o.prjNo)),
+      trs:(window.marsTransfers?marsTransfers():[]).filter(t=>okR(t.fromPrj)||okR(t.toPrj)),
+      ents:(typeof entries!=='undefined'&&Array.isArray(entries))?entries.filter(e=>okE(e.prjNo)):[],
+      css:(window.marsCS?marsCS():[]).filter(x=>okR(x.prjNo))};
   }
   function ctx(){
     const d=raw(),f=st.filter,ok=p=>f==='all'||p===f;
@@ -8619,14 +8667,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return '<div class="nd-kpi'+(go?' nd-click':'')+'"'+(go?' data-go="'+go+'" tabindex="0" role="link"':'')+' style="--c:'+col+'"><div class="nd-kpi-t"><div class="nd-kpi-l">'+esc(o.label)+'</div><div class="nd-kpi-v">'+o.value+'</div><div class="nd-kpi-s">'+(o.sub||'')+'</div>'+(o.delta||'')+'</div><div class="nd-kpi-i">'+ic(P[o.icon],col)+'</div></div>';};
   const panel=(title,body,o)=>{o=o||{};const lk=o.link&&allowed(o.link[1])?'<a class="nd-link" data-go="'+o.link[1]+'" tabindex="0">'+esc(o.link[0])+' ›</a>':'';
     const inf=o.info?'<span class="nd-info" title="'+esc(o.info)+'" aria-label="'+esc(o.info)+'">i</span>':'';
-    return '<div class="nd-panel'+(o.wide?' nd-w2':'')+'"><div class="nd-ph"><h3>'+esc(title)+'</h3><span class="nd-ph-r">'+lk+inf+'</span></div><div class="nd-pb">'+body+'</div></div>';};
+    const sm=(SECMAP[CUR]||[]).find(x=>title.indexOf(x[0])===0),sec=sm?' data-sec="'+sm[1]+'"':'';
+    return '<div class="nd-panel'+(o.wide?' nd-w2':'')+'"'+sec+'><div class="nd-ph"><h3>'+esc(title)+'</h3><span class="nd-ph-r">'+lk+inf+'</span></div><div class="nd-pb">'+body+'</div></div>';};
   const empty=m=>'<div class="nd-empty">'+esc(m)+'</div>';
   const pill=(t,tone)=>'<span class="nd-pill nd-p-'+tone+'">'+esc(t)+'</span>';
   const tbl=(cols,rows)=>rows.length?'<div class="nd-tw"><table class="nd-table"><thead><tr>'+cols.map(c=>'<th'+(c[1]?' align="'+c[1]+'"':'')+'>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td'+(cols[i][1]?' align="'+cols[i][1]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':null;
   const hbars=(items,color,fmt)=>{if(!items.length)return null;const mx=Math.max(1,...items.map(i=>i.v));
-    return '<div class="nd-hbs">'+items.map(i=>'<div class="nd-hb"><div class="nd-hb-l" title="'+esc(i.l)+'">'+esc(i.l)+'</div><div class="nd-hb-b"><i style="width:'+Math.max(3,i.v/mx*100)+'%;background:'+(i.c||color)+'"></i></div><div class="nd-hb-v">'+(fmt?fmt(i.v):num(i.v))+'</div></div>').join('')+'</div>';};
+    return '<div class="nd-hbs">'+items.map(i=>'<div class="nd-hb"'+tt(i.l,[[i.c||color,'Value',(fmt===money?fullMoney:num)(i.v)]])+'><div class="nd-hb-l">'+esc(i.l)+'</div><div class="nd-hb-b"><i style="width:'+Math.max(3,i.v/mx*100)+'%;background:'+(i.c||color)+'"></i></div><div class="nd-hb-v">'+(fmt?fmt(i.v):num(i.v))+'</div></div>').join('')+'</div>';};
   const donut=(segs,center,label)=>{const tot=segs.reduce((a,s)=>a+s.v,0);let off=0;
-    const arcs=tot?segs.filter(s=>s.v>0).map(s=>{const p=s.v/tot*100,a='<circle r="15.9155" cx="21" cy="21" fill="none" stroke="'+s.c+'" stroke-width="5" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-off)+'"/>';off+=p;return a;}).join(''):'';
+    const arcs=tot?segs.filter(s=>s.v>0).map(s=>{const p=s.v/tot*100,a='<circle class="nd-seg" data-tt="'+esc(JSON.stringify({t:s.l,r:[[s.c,'Count',s.v],[s.c,'Share',p.toFixed(1)+'%']]}))+'" r="15.9155" cx="21" cy="21" fill="none" stroke="'+s.c+'" stroke-width="5" stroke-dasharray="'+p+' '+(100-p)+'" stroke-dashoffset="'+(25-off)+'"/>';off+=p;return a;}).join(''):'';
     return '<div class="nd-donut"><svg viewBox="0 0 42 42" aria-hidden="true"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="#edf2fa" stroke-width="5"/>'+arcs+'</svg><div class="nd-dc"><b>'+center+'</b><span>'+esc(label)+'</span></div></div><div class="nd-leg">'+segs.map(s=>'<div><i style="background:'+s.c+'"></i><span>'+esc(s.l)+'</span><b>'+s.v+'</b></div>').join('')+'</div>';};
   function pipeline(c){
     const rows=['dpm','ed','procurement','delivery'].map(s=>({l:LBL[s],v:c.by(s).length,c:SC[s]}));
@@ -8643,7 +8692,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!c.ents.length)return empty('No ledger entries yet — add a stock entry to see movement.');
     const by={};c.ents.forEach(e=>{const d=e.dateStr||'';if(!d)return;const x=by[d]||(by[d]={r:0,o:0});x.r+=(+e.procQty||0)+(+e.recQty||0);x.o+=(+e.trQty||0)+(+e.issueQty||0);});
     const ds=Object.keys(by).sort().slice(-14),mx=Math.max(1,...ds.map(d=>Math.max(by[d].r,by[d].o)));
-    return '<div class="nd-chart">'+ds.map((d,i)=>'<div class="nd-col" title="'+esc(d)+' · in '+num(by[d].r)+' · out '+num(by[d].o)+'"><div class="nd-bars"><i class="in" style="height:'+Math.max(2,by[d].r/mx*100)+'%"></i><i class="out" style="height:'+Math.max(2,by[d].o/mx*100)+'%"></i></div><div class="nd-cx">'+(i%2===0?esc(d.slice(5).replace('-','/')):'&nbsp;')+'</div></div>').join('')+'</div><div class="nd-chartleg"><span><i class="in"></i>Received</span><span><i class="out"></i>Issued / transferred</span></div>';
+    return '<div class="nd-chart">'+ds.map((d,i)=>'<div class="nd-col"'+tt(d,[['#0b9df5','Received',num(by[d].r)],['#f59e0b','Issued / transferred',num(by[d].o)]])+'><div class="nd-bars"><i class="in" style="height:'+Math.max(2,by[d].r/mx*100)+'%"></i><i class="out" style="height:'+Math.max(2,by[d].o/mx*100)+'%"></i></div><div class="nd-cx">'+(i%2===0?esc(d.slice(5).replace('-','/')):'&nbsp;')+'</div></div>').join('')+'</div><div class="nd-chartleg"><span><i class="in"></i>Received</span><span><i class="out"></i>Issued / transferred</span></div>';
   }
   function recent(c,n){
     const act=[],when=ms=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
@@ -8663,7 +8712,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const a=[q('blue','pen','Stock Entry','Record stock in/out','entry'),q('green','swap','Transfers','Move stock between sites','transfers')];
     if(rl==='site'){a.push(q('amber','list','Requisition','Raise a material request','requisition'),q('purple','truck','Track Requisition','Follow your requests','track'));}
     else{a.push(q('amber','cart','Purchase Orders','Create and manage PO','purchaseorders'));a.push(rl==='proc'?q('purple','truck','Track Requisition','Follow requests','track'):q('purple','money','Reports','View reports & analytics','print'));}
-    return '<div class="nd-quick">'+a.join('')+'</div>';
+    return '<div class="nd-quick" data-sec="overview">'+a.join('')+'</div>';
   }
   function tasks(c){
     const rl=myRole(),t=[],by=c.by,add=(icon,txt,go,adm)=>t.push('<div class="nd-li nd-click" '+(adm?'data-admin="'+adm+'"':'data-go="'+go+'"')+' tabindex="0" role="link"><div class="nd-lic">'+ic(P[icon],TONE.blue)+'</div><div class="nd-lim"><div class="nd-lit" style="white-space:normal">'+esc(txt)+'</div></div><span class="nd-go">›</span></div>');
@@ -8693,16 +8742,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const pad=n=>String(n).padStart(2,'0');
   const mkey=ms=>{const d=new Date(ms||0);return d.getFullYear()+'-'+pad(d.getMonth()+1);};
   const dkey=ms=>{const d=new Date(ms||0);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
-  const months=n=>{const o=[],t=new Date();for(let i=n-1;i>=0;i--){const x=new Date(t.getFullYear(),t.getMonth()-i,1);o.push({k:x.getFullYear()+'-'+pad(x.getMonth()+1),l:MN[x.getMonth()]});}return o;};
-  const dayList=n=>{const o=[],t=new Date();t.setHours(0,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(t.getTime()-i*864e5);o.push({k:dkey(x.getTime()),l:DN[x.getDay()]});}return o;};
+  const months=n=>{const o=[],t=new Date();for(let i=n-1;i>=0;i--){const x=new Date(t.getFullYear(),t.getMonth()-i,1);o.push({k:x.getFullYear()+'-'+pad(x.getMonth()+1),l:MN[x.getMonth()],t:MN[x.getMonth()]+' '+x.getFullYear()});}return o;};
+  const dayList=n=>{const o=[],t=new Date();t.setHours(0,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(t.getTime()-i*864e5);o.push({k:dkey(x.getTime()),l:DN[x.getDay()],t:DN[x.getDay()]+', '+x.getDate()+' '+MN[x.getMonth()]});}return o;};
   const niceMax=mx=>{const p=Math.pow(10,Math.floor(Math.log10(mx)));return ([1,2,2.5,5,10].find(f=>f*p>=mx)||10)*p;};
   const short=t=>{t=+t||0;if(t>=1e7)return (t/1e7).toFixed(t%1e7?1:0)+'Cr';if(t>=1e5)return (t/1e5).toFixed(t%1e5?1:0)+'L';if(t>=1e3)return (t/1e3).toFixed(t%1e3?1:0)+'k';return String(Math.round(t*10)/10);};
+  const fullMoney=n=>'৳ '+(+n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+  const tt=(t,r)=>' data-tt="'+esc(JSON.stringify({t:t,r:r}))+'"';
   const legend=s=>'<div class="nd-chartleg">'+s.map(x=>'<span><i style="background:'+x.c+'"></i>'+esc(x.n)+'</span>').join('')+'</div>';
-  function barChart(ms,series,fmt){
+  function barChart(ms,series,fmt,full){
     const mx=Math.max(0,...ms.flatMap(m=>m.v));if(!mx)return empty('No data in the last 6 months yet.');
     const top=niceMax(mx),f=fmt||short,tk=[1,.75,.5,.25,0].map(t=>f(top*t));
     return '<div class="nd-bc"><div class="nd-bc-y">'+tk.map(t=>'<span>'+t+'</span>').join('')+'</div><div class="nd-bc-p"><div class="nd-bc-g">'+'<i></i>'.repeat(5)+'</div><div class="nd-bc-b">'
-      +ms.map(m=>'<div class="nd-bc-c" title="'+esc(m.l+': '+m.v.map((v,i)=>series[i].n+' '+f(v)).join(' · '))+'"><div class="nd-bc-s">'+m.v.map((v,i)=>'<b style="height:'+(v?Math.max(2,v/top*100):0)+'%;background:'+series[i].c+'"></b>').join('')+'</div><span>'+esc(m.l)+'</span></div>').join('')
+      +ms.map(m=>'<div class="nd-bc-c"'+tt(m.t||m.l,m.v.map((v,i)=>[series[i].c,series[i].n,(full||num)(v)]))+'><div class="nd-bc-s">'+m.v.map((v,i)=>'<b style="height:'+(v?Math.max(2,v/top*100):0)+'%;background:'+series[i].c+'"></b>').join('')+'</div><span>'+esc(m.l)+'</span></div>').join('')
       +'</div></div></div>'+legend(series);
   }
   const smooth=p=>{if(p.length<2)return '';let d='M'+p[0][0]+' '+p[0][1];
@@ -8710,11 +8761,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       d+=' C'+(b[0]+(c[0]-a[0])/6)+' '+cl(b[1]+(c[1]-a[1])/6)+','+(c[0]-(e[0]-b[0])/6)+' '+cl(c[1]-(e[1]-b[1])/6)+','+c[0]+' '+c[1];}return d;};
   function lineChart(ds,series){
     const mx=Math.max(0,...series.flatMap(s=>s.v));if(!mx)return empty('No activity in the last 7 days.');
-    const top=niceMax(Math.max(4,mx)),n=ds.length,X=i=>(i+.5)/n*100,Y=v=>100-v/top*100;
+    const top=Math.max(4,Math.ceil(niceMax(mx)/4)*4),n=ds.length,X=i=>(i+.5)/n*100,Y=v=>100-v/top*100;
     const svg=series.map(s=>{const p=s.v.map((v,i)=>[X(i),Y(v)]),d=smooth(p);
       return '<path d="'+d+' L'+p[n-1][0]+' 100 L'+p[0][0]+' 100 Z" fill="'+s.c+'" opacity=".08"/><path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';}).join('');
-    const dots=series.map(s=>s.v.map((v,i)=>'<i class="nd-dot" title="'+esc(s.n+': '+v)+'" style="left:'+X(i)+'%;top:'+Y(v)+'%;border-color:'+s.c+'"></i>').join('')).join('');
-    return '<div class="nd-bc"><div class="nd-bc-y">'+[1,.75,.5,.25,0].map(t=>'<span>'+short(top*t)+'</span>').join('')+'</div><div class="nd-bc-p"><div class="nd-bc-g">'+'<i></i>'.repeat(5)+'</div><div class="nd-lc"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+svg+'</svg>'+dots+'</div><div class="nd-bc-x">'+ds.map(d=>'<span>'+d.l+'</span>').join('')+'</div></div></div>'+legend(series);
+    const dots=series.map(s=>s.v.map((v,i)=>'<i class="nd-dot" style="left:'+X(i)+'%;top:'+Y(v)+'%;border-color:'+s.c+'"></i>').join('')).join('');
+    return '<div class="nd-bc"><div class="nd-bc-y">'+[1,.75,.5,.25,0].map(t=>'<span>'+short(top*t)+'</span>').join('')+'</div><div class="nd-bc-p"><div class="nd-bc-g">'+'<i></i>'.repeat(5)+'</div><div class="nd-lc"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+svg+'</svg>'+dots+'<div class="nd-lz">'+ds.map((d,i)=>'<i'+tt(d.t||d.l,series.map(s=>[s.c,s.n,s.v[i]]))+'></i>').join('')+'</div></div><div class="nd-bc-x">'+ds.map(d=>'<span>'+d.l+'</span>').join('')+'</div></div></div>'+legend(series);
   }
   const trend=(cur,prev,goodUp)=>{cur=+cur||0;prev=+prev||0;if(!cur&&!prev)return '<div class="nd-kpi-d"><span class="nd-tr-t">No data last month</span></div>';
     const up=cur>=prev,good=goodUp===false?!up:up,p=prev?Math.abs((cur-prev)/prev*100).toFixed(1)+'%':'new';
@@ -8762,11 +8813,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         kpi({label:'Total ledger entries',value:c.ents.length,sub:c.ent7+' in the last 7 days',tone:'purple',icon:'pen',go:'entry'}),
         kpi({label:'Transferred · 7 days',value:num(c.tr7),sub:'Between projects',tone:'amber',icon:'swap',go:'transfers'})].join('');
       const mt=c.mats.slice().sort((a,b)=>b.bal-a.bal).slice(0,8).map(x=>[esc(x.name),'<span class="nd-num">'+num(x.bal)+'</span>',esc(x.unit)]);
-      return '<div class="nd-kpis">'+k1+'</div><div class="nd-grid">'
-        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,v:[m.po[i]]})),[{n:'Approved PO value',c:'#0b9df5'}],short),{info:'Approved purchase order value for each of the last 6 months.',link:['POs','purchaseorders']})
+      return '<div class="nd-kpis" data-sec="overview">'+k1+'</div><div class="nd-grid">'
+        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,t:x.t,v:[m.po[i]]})),[{n:'Approved PO value',c:'#0b9df5'}],short,fullMoney),{info:'Approved purchase order value for each of the last 6 months.',link:['POs','purchaseorders']})
         +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Purchase orders',c:'#7c3aed',v:w.po},{n:'Stock entries',c:'#f59e0b',v:w.en}]),{info:'Requisitions, purchase orders and stock entries created per day, last 7 days.'})
         +panel('Requisition status',reqDonut(c),{info:'All requisitions grouped by where they are now.',link:['Track','track']})+'</div>'
-        +quick()+'<div class="nd-kpis nd-kpis-s">'+k2+'</div><div class="nd-grid">'
+        +quick()+'<div class="nd-kpis nd-kpis-s" data-sec="stock">'+k2+'</div><div class="nd-grid">'
         +panel('Work process',workProcess(c,8),{wide:true,link:['View all','track'],info:'Latest requisitions and their current status.'})
         +panel('Needs your action',tasks(c))
         +panel('Delayed over 24 hours'+(c.delayed.length?' ('+c.delayed.length+')':''),attention(c,5),{link:['View all','track']})
@@ -8789,7 +8840,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         tp=c.pt.filter(t=>t.fromPrj===p||t.toPrj===p).length,pv=c.apos.filter(x=>x.prjNo===p).reduce((a,x)=>a+(+x.total||0),0),al=c.alerts.filter(x=>x.prj===p).length;
         return [esc(p),o.length,d?pill(d,'red'):'0',aw,tp,money(pv),al?pill(al,'amber'):'0'];});
       const w=wstats(c);
-      return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
+      return '<div class="nd-kpis" data-sec="overview">'+k+'</div><div class="nd-grid">'
         +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Transfers',c:'#0d9488',v:w.tr},{n:'Stock entries',c:'#f59e0b',v:w.en}]),{info:'Requisitions, transfers and stock entries per day, last 7 days.'})
         +panel('Requisition status',reqDonut(c),{link:['Track','track']})
         +panel('Requisition pipeline',pipeline(c),{link:['Track','track']})
@@ -8809,8 +8860,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const aw=c.reqs.map(r=>({r,n:(r.items||[]).filter(i=>i.state==='purchased').length})).filter(x=>x.n).slice(0,8);
       const st3=['pending','approved','rejected'].map((s,i)=>({l:['Pending','Approved','Rejected'][i],v:c.pos.filter(o=>(o.status||'approved')===s).length,c:['#d97706','#16a34a','#dc2626'][i]}));
       const m=mstats(c),w=wstats(c);
-      return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
-        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,v:[m.po[i]]})),[{n:'Approved PO value',c:'#7c3aed'}],short),{info:'Approved purchase order value per month, last 6 months.',link:['POs','purchaseorders']})
+      return '<div class="nd-kpis" data-sec="overview">'+k+'</div><div class="nd-grid">'
+        +panel('Monthly PO value',barChart(m.M.map((x,i)=>({l:x.l,t:x.t,v:[m.po[i]]})),[{n:'Approved PO value',c:'#7c3aed'}],short,fullMoney),{info:'Approved purchase order value per month, last 6 months.',link:['POs','purchaseorders']})
         +panel('Weekly activity',lineChart(w.D,[{n:'Requisitions',c:'#2563eb',v:w.rq},{n:'Purchase orders',c:'#7c3aed',v:w.po}]),{info:'New requisitions and purchase orders per day.'})
         +panel('Purchase order status',donut(st3,c.pos.length,'POs'),{link:['Open','purchaseorders']})
         +panel('Requisitions at procurement',tbl([['Requisition'],['Project'],['Items','right'],['Waiting','right']],atP.map(x=>[esc(x.r.no),esc(x.r.prjNo),'<span class="nd-num">'+(x.r.items||[]).length+'</span>','<span class="nd-num">'+(x.ms>STUCK?pill(age(x.ms),x.ms>7*24*H?'red':'amber'):age(x.ms))+'</span>']))||empty('Nothing waiting at procurement.'),{link:['Track','track'],wide:true})
@@ -8828,8 +8879,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const tr=c.pt.slice(0,5).map(t=>'<div class="nd-li"><div class="nd-lic">'+ic(P.swap,TONE.teal)+'</div><div class="nd-lim"><div class="nd-lit">'+esc(t.fromPrj)+' → '+esc(t.toPrj)+'</div><div class="nd-lis">'+age(Date.now()-(t.createdAt||t.at||Date.now()))+' ago</div></div>'+pill('Pending','amber')+'</div>').join('');
       const re=c.ents.map((e,i)=>({e,i})).sort((a,b)=>String(b.e.dateStr||'').localeCompare(String(a.e.dateStr||''))||b.i-a.i).slice(0,6).map(x=>{const e=x.e;return [esc(e.dateStr||''),esc(e.prjNo),esc(e.material||''),'<span class="nd-num">'+num((+e.procQty||0)+(+e.recQty||0))+'</span>','<span class="nd-num">'+num((+e.trQty||0)+(+e.issueQty||0))+'</span>'];});
       const m=mstats(c),w=wstats(c);
-      return '<div class="nd-kpis">'+k+'</div><div class="nd-grid">'
-        +panel('Monthly stock movement',barChart(m.M.map((x,i)=>({l:x.l,v:[m.rec[i],m.out[i]]})),[{n:'Received',c:'#0b9df5'},{n:'Issued / transferred',c:'#f59e0b'}],short),{info:'Quantity received vs issued/transferred per month.',link:['Ledger','print']})
+      return '<div class="nd-kpis" data-sec="overview">'+k+'</div><div class="nd-grid">'
+        +panel('Monthly stock movement',barChart(m.M.map((x,i)=>({l:x.l,t:x.t,v:[m.rec[i],m.out[i]]})),[{n:'Received',c:'#0b9df5'},{n:'Issued / transferred',c:'#f59e0b'}],short,num),{info:'Quantity received vs issued/transferred per month.',link:['Ledger','print']})
         +panel('Weekly entries',lineChart(w.D,[{n:'Stock entries',c:'#f59e0b',v:w.en},{n:'Transfers',c:'#0d9488',v:w.tr}]),{info:'Stock entries and transfers per day, last 7 days.'})
         +panel('Stock movement · last 14 days',chart14(c),{link:['Ledger','print']})
         +panel('Stock alerts',al?'<div class="nd-list">'+al+'</div>':empty('No low or negative stock.'))
@@ -8838,6 +8889,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         +panel('Recent ledger entries',tbl([['Date'],['Project'],['Material'],['In','right'],['Out','right']],re)||empty('No entries yet.'),{wide:true,link:['Add entry','entry']})+'</div>';}
   };
 
+  function applyTab(key){
+    const sec=document.getElementById(PAGES[key].id);if(!sec)return;
+    const ids=TABS[key].map(t=>t[0]);let tab=st.tab[key];if(ids.indexOf(tab)<0)tab=ids[0];
+    sec.querySelectorAll('.nd-tab').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+    sec.querySelectorAll('[data-sec]').forEach(el=>{el.hidden=el.dataset.sec!==tab;});
+  }
   /* ---------- page shell, rendering, events ---------- */
   function shell(key){
     const cfg=PAGES[key],sec=document.getElementById(cfg.id);if(!sec||sec.dataset.nd)return sec;sec.dataset.nd='1';
@@ -8845,27 +8902,36 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     sec.innerHTML='<div class="nd-head"><h1 class="nd-h1">'+esc(cfg.title)+'</h1><div class="nd-sub">'+esc(cfg.sub)+'</div></div>'
       +'<div class="nd-cmd" role="toolbar"><button type="button" class="nd-cb" data-act="refresh"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>Refresh</button><span class="nd-sep"></span>'
       +'<label class="nd-sel"><span>Project</span><select data-act="prj" aria-label="Filter by project"></select></label><span class="nd-grow"></span>'+acts+'</div>'
-      +'<div class="nd-body"></div><div class="nd-foot">Live data · updated <span data-upd></span></div>';
+      +'<div class="nd-tabs" role="tablist" aria-label="Dashboard sections">'+TABS[key].map(t=>'<button type="button" role="tab" class="nd-tab" data-tab="'+t[0]+'">'+esc(t[1])+'<i class="nd-tb"></i></button>').join('')+'</div>'
+      +'<div class="nd-body"></div><div class="nd-foot"><span data-note></span>Live data · updated <span data-upd></span></div>';
     return sec;
   }
   function render(key){
-    const cfg=PAGES[key];if(!cfg)return;const sec=shell(key);if(!sec)return;
+    const cfg=PAGES[key];if(!cfg)return;CUR=key;const sec=shell(key);if(!sec)return;
     let c;try{c=ctx();}catch(e){console.error(e);return;}
     const sel=$('select[data-act=prj]',sec),prjs=new Set();
+    (myRole()==='site'?(scopeList()||[]):projList()).forEach(p=>prjs.add(p));
     c.all.reqs.forEach(r=>prjs.add(r.prjNo));c.all.pos.forEach(o=>prjs.add(o.prjNo));c.all.ents.forEach(e=>prjs.add(e.prjNo));
-    const opts='<option value="all">All projects</option>'+[...prjs].filter(Boolean).sort().map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
+    const opts='<option value="all">All projects</option>'+[...prjs].filter(Boolean).sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true})).map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
     if(sel&&sel.dataset.sig!==opts){sel.innerHTML=opts;sel.dataset.sig=opts;}
     if(sel)sel.value=st.filter;
     let html;try{html=BODY[key](c);}catch(e){console.error(e);html='<div class="nd-empty">Could not load this dashboard.</div>';}
     if(last[key]!==html){$('.nd-body',sec).innerHTML=html;last[key]=html;}
+    const bd={'nxdash-exec':{work:c.delayed.length},'nxdash-ops':{projects:c.delayed.length},'nxdash-proc':{requisitions:c.by('procurement').length},'nxdash-inv':{stock:c.alerts.length}}[key]||{};
+    sec.querySelectorAll('.nd-tab').forEach(b=>{const n=bd[b.dataset.tab],i=b.querySelector('.nd-tb');i.textContent=n?n:'';i.style.display=n?'inline-block':'none';i.className='nd-tb'+((key==='nxdash-exec'||key==='nxdash-ops')&&b.dataset.tab!=='overview'||key==='nxdash-inv'?' nd-tb-r':'');});
+    applyTab(key);
     if(key==='nxdash-exec'){const h=new Date().getHours(),hi=h<12?'Good morning':(h<17?'Good afternoon':'Good evening'),rl=myRole(),al=scopeList();
       let nm='Admin';if(rl!=='admin')nm=window.currentEngineerName||'Engineer';
       const RN={site:'Site Engineer',store:'Store Keeper',dpm:'DPM / Project Manager',ed:'Executive Director',proc:'Procurement Officer',pmgr:'Procurement Manager',acct:'Accounts',md:'Managing Director',hr:'HR & Admin',qs:'QS / Billing',workshop:'Workshop In-charge',viewer:'Viewer',admin:'Administrator'};
-      const role=rl==='admin'?'Administrator':(RN[window.currentEngineerRole]||RN[rl]||''),pj=al?(al.length+' project'+(al.length===1?'':'s')):'All projects';
+      const role=rl==='admin'?'Administrator':(RN[window.currentEngineerRole]||RN[rl]||''),pj=(rl==='site'&&al)?(al.length+' project'+(al.length===1?'':'s')):'All projects';
       const sub=$('.nd-sub',sec);if(sub)sub.textContent=hi+', '+nm+' · '+role+' · '+pj+' · '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});}
+    const nt=$('[data-note]',sec);
+    if(nt){const al=scopeList(),lim=myRole()!=='site'&&al&&projList().some(p=>!al.includes(p));nt.textContent=lim?'Stock figures cover your assigned projects only · ':'';}
     const u=$('[data-upd]',sec);if(u)u.textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   }
   document.addEventListener('click',e=>{
+    const tb=e.target.closest('.nd-page .nd-tab');
+    if(tb){const k=window.currentPage;st.tab[k]=tb.dataset.tab;try{localStorage.setItem('mars_nd_tabs',JSON.stringify(st.tab));}catch(x){}applyTab(k);window.scrollTo({top:0,behavior:'smooth'});return;}
     const ad=e.target.closest('.nd-page [data-admin]');if(ad){e.preventDefault();try{openAdminSettings(ad.dataset.admin);}catch(x){}return;}
     const g=e.target.closest('.nd-page [data-go]');
     if(g){e.preventDefault();showPage(g.dataset.go);return;}
@@ -8873,6 +8939,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   });
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.nd-page [tabindex]')){e.preventDefault();e.target.click();}});
   document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('.nd-page select[data-act=prj]');if(s){st.filter=s.value;Object.keys(last).forEach(k=>last[k]='');render(window.currentPage);}});
+
+
+  /* ---------- Excel-style hover / tap tooltip for charts ---------- */
+  const ttEl=document.createElement('div');ttEl.id='ndTT';ttEl.setAttribute('role','tooltip');document.body.appendChild(ttEl);
+  function ttShow(t,x,y){
+    let d;try{d=JSON.parse(t.getAttribute('data-tt'));}catch(e){return;}
+    ttEl.innerHTML='<div class="nd-tt-t">'+esc(d.t)+'</div>'+d.r.map(r=>'<div class="nd-tt-r"><i style="background:'+esc(r[0])+'"></i><span>'+esc(r[1])+'</span><b>'+esc(r[2])+'</b></div>').join('');
+    ttEl.classList.add('show');
+    const w=ttEl.offsetWidth,h=ttEl.offsetHeight;
+    ttEl.style.left=Math.max(8,Math.min(x+14,window.innerWidth-w-8))+'px';
+    ttEl.style.top=Math.max(8,(y+16+h>window.innerHeight)?y-h-12:y+16)+'px';
+  }
+  const ttHide=()=>ttEl.classList.remove('show');
+  document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('.nd-page [data-tt]');if(t)ttShow(t,e.clientX,e.clientY);else ttHide();});
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.nd-page [data-tt]');if(t)ttShow(t,e.clientX,e.clientY);else ttHide();});
+  window.addEventListener('scroll',ttHide,{passive:true});
 
   /* ---------- routing: old dashboard → Executive Dashboard ---------- */
   const _sp=window.showPage;
