@@ -1271,6 +1271,37 @@ input,select,textarea{font-size:16px!important}
 @media (max-width:700px){.rf-hint{flex:1 1 100%;max-width:none;margin:0 0 4px}.nr-ft .ng-btn,.nr-ft .rf-submit{flex:1}}
 @media (prefers-reduced-motion:reduce){.nl-bar i{animation:none}.nl-ring .fg,.nl-ring .ck{animation-duration:.01s;animation-delay:0s}}
 
+/* ===== action buttons: red cancel ×, green VIEW, yellow pending box — with smooth, GPU-only animation ===== */
+.nx-pend{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:5px;overflow:visible}
+.mpill.mp-pending svg.nx-pend{width:19px!important;height:19px!important;stroke:none!important;fill:none!important;margin-right:5px}
+.nd-pill .nx-pend{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
+/* red glossy cancel / remove */
+.rq-row button[onclick*=".remove()"],.item-row button[onclick*=".remove()"],.verify-row button[onclick*=".remove()"],button[onclick^="rqCancelItem"]{
+  position:relative;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0!important;border:0!important;border-radius:14px!important;color:#fff!important;
+  background:linear-gradient(180deg,#ff7b7b 0%,#ef3340 48%,#cd1b2b 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.42),inset 0 -3px 0 rgba(120,0,10,.24),0 6px 14px rgba(220,38,38,.35)!important;
+  cursor:pointer;will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,filter .22s ease}
+.rq-row button[onclick*=".remove()"]:hover,.item-row button[onclick*=".remove()"]:hover,.verify-row button[onclick*=".remove()"]:hover,button[onclick^="rqCancelItem"]:hover{transform:translateY(-1px) scale(1.06);filter:brightness(1.06);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(120,0,10,.24),0 10px 20px rgba(220,38,38,.45)!important}
+.rq-row button[onclick*=".remove()"]:active,.item-row button[onclick*=".remove()"]:active,.verify-row button[onclick*=".remove()"]:active,button[onclick^="rqCancelItem"]:active{transform:scale(.9);box-shadow:inset 0 3px 6px rgba(120,0,10,.35),0 2px 6px rgba(220,38,38,.3)!important}
+.rq-row button[onclick*=".remove()"] svg,.item-row button[onclick*=".remove()"] svg,.verify-row button[onclick*=".remove()"] svg{width:20px!important;height:20px!important;stroke:#fff!important;stroke-width:3.6!important;stroke-linecap:round;fill:none;filter:drop-shadow(0 1px 1px rgba(120,0,10,.35));transition:transform .22s ease}
+.rq-row button[onclick*=".remove()"]:hover svg,.item-row button[onclick*=".remove()"]:hover svg{transform:rotate(90deg)}
+.item-row>button[onclick*=".remove()"],.verify-row>button[onclick*=".remove()"]{min-width:32px;height:32px;border-radius:10px!important}
+button[onclick^="rqCancelItem"]{display:inline-flex;gap:6px;min-width:0;height:34px;padding:0 14px!important;border-radius:11px!important;font-size:12px;font-weight:800}
+/* green glossy VIEW */
+.nx-view,.ng-btn[data-ngact="view"]{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;margin:8px 8px 0 0;border:2px solid #5af471;border-radius:12px;color:#fff;font:inherit;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
+  background:linear-gradient(180deg,#45ee5b 0%,#22bd3d 55%,#15902d 100%);text-shadow:0 1px 1px rgba(0,70,20,.35);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,80,20,.22),0 6px 14px rgba(22,163,74,.35);
+  will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,filter .22s ease}
+.nx-view:hover,.ng-btn[data-ngact="view"]:hover{transform:translateY(-1px) scale(1.03);filter:brightness(1.06);box-shadow:inset 0 2px 0 rgba(255,255,255,.42),inset 0 -3px 0 rgba(0,80,20,.22),0 10px 20px rgba(22,163,74,.45)}
+.nx-view:active,.ng-btn[data-ngact="view"]:active{transform:scale(.94);box-shadow:inset 0 3px 6px rgba(0,80,20,.35),0 2px 6px rgba(22,163,74,.3)}
+.nx-view:focus-visible,.rq-row button[onclick*=".remove()"]:focus-visible{outline:3px solid rgba(18,160,240,.55);outline-offset:2px}
+.ng-btn[data-ngact="view"]{margin:0 0 0 6px;min-height:32px;padding:0 14px;font-size:12px}
+/* new item rows glide in */
+.rq-row,.item-row{animation:nxin .24s cubic-bezier(.2,.8,.3,1)}
+@keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nx-view,.rq-row,.item-row,.rq-row button,.ng-btn{animation:none!important;transition:none!important}}
+button[onclick^="rqCancelItem"]{min-height:34px!important;height:34px!important}
+
 </style>
 </head>
 <body>
@@ -8806,7 +8837,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const sm=(SECMAP[CUR]||[]).find(x=>title.indexOf(x[0])===0),sec=sm?' data-sec="'+sm[1]+'"':'';
     return '<div class="nd-panel'+(o.wide?' nd-w2':'')+'"'+sec+'><div class="nd-ph"><h3>'+esc(title)+'</h3><span class="nd-ph-r">'+lk+inf+'</span></div><div class="nd-pb">'+body+'</div></div>';};
   const empty=m=>'<div class="nd-empty">'+esc(m)+'</div>';
-  const pill=(t,tone)=>'<span class="nd-pill nd-p-'+tone+'">'+esc(t)+'</span>';
+  const pill=(t,tone)=>'<span class="nd-pill nd-p-'+tone+'">'+(tone==='amber'&&/pend|await|open/i.test(t)?PEND_SVG:'')+esc(t)+'</span>';
   const tbl=(cols,rows)=>rows.length?'<div class="nd-tw"><table class="nd-table"><thead><tr>'+cols.map(c=>'<th'+(c[1]?' align="'+c[1]+'"':'')+'>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td'+(cols[i][1]?' align="'+cols[i][1]+'"':'')+'>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':null;
   const hbars=(items,color,fmt)=>{if(!items.length)return null;const mx=Math.max(1,...items.map(i=>i.v));
     return '<div class="nd-hbs">'+items.map(i=>'<div class="nd-hb"'+tt(i.l,[[i.c||color,'Value',(fmt===money?fullMoney:num)(i.v)]])+'><div class="nd-hb-l">'+esc(i.l)+'</div><div class="nd-hb-b"><i style="width:'+Math.max(3,i.v/mx*100)+'%;background:'+(i.c||color)+'"></i></div><div class="nd-hb-v">'+(fmt?fmt(i.v):num(i.v))+'</div></div>').join('')+'</div>';};
@@ -9392,6 +9423,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(row){const key=row.dataset.exp;if(GRID[k].modal){const r=(sec.__list||[]).find(x=>String(x.key)===key);if(r)GRID[k].open(r);}else{s.open[key]=!s.open[key];grender(k);}}
   });
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ng-row')){e.preventDefault();e.target.click();}});
+
+  /* ---------- action buttons & pending icon: red ×, green View, yellow pending box ---------- */
+  const PEND_SVG='<svg class="nx-pend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 9c0-1.5 1-2.5 2.5-2.5h4.8c.4 0 .7.2.9.6.6 1.1 1.6 1.8 2.6 1.8s2-.7 2.6-1.8c.2-.4.5-.6.9-.6h4.8c1.5 0 2.5 1 2.5 2.5v9.6c0 1.5-1 2.5-2.5 2.5H4.7c-1.5 0-2.5-1-2.5-2.5z" fill="#f2cc00" stroke="none"/><path d="M3.6 8.6l2.9-3.4c.6-.7 1.3-1.1 2.2-1.1h6.6c.9 0 1.6.4 2.2 1.1l2.9 3.4" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14.6" r="4.3" fill="none" stroke="#34495e" stroke-width="1.5"/><path d="M12 12.2v2.6l2.1 1.1" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const _mp=window.marsPill;
+  if(typeof _mp==='function')window.marsPill=function(kind,text){const h=_mp.apply(this,arguments);return kind==='pending'?h.replace(/<svg[\s\S]*?<\/svg>/,PEND_SVG):h;};
+  // green VIEW button next to every PDF button (requisition list + track), opens the details dialog
+  function nxEnhance(){
+    document.querySelectorAll('button[onclick^="rqPdf("]:not([data-nxv])').forEach(b=>{
+      b.dataset.nxv='1';const m=/rqPdf\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
+      const v=document.createElement('button');v.type='button';v.className='nx-view';v.dataset.nxv='1';v.dataset.rid=m[1];v.textContent='View';v.setAttribute('aria-label','View requisition details');
+      b.parentNode.insertBefore(v,b);
+    });
+  }
+  document.addEventListener('click',e=>{
+    const v=e.target.closest&&e.target.closest('.nx-view[data-rid]');if(!v)return;e.preventDefault();e.stopPropagation();
+    const r=(window.marsReqs?marsReqs():[]).find(x=>x.id===v.dataset.rid);if(r)reqModal(r);else showToast('Requisition not found.','error');
+  },true);
+  let nxRaf=0;const nxQueue=()=>{if(nxRaf)return;nxRaf=requestAnimationFrame(()=>{nxRaf=0;nxEnhance();});};
+  ['rqList','trkList'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(nxQueue).observe(el,{childList:true,subtree:true});});
+  nxEnhance();
+  // smooth removal of an item row (the legacy inline handler removes it instantly, so take over)
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('button[onclick*=".remove()"]');if(!b)return;
+    const row=b.closest('.rq-row,.item-row,.verify-row');if(!row||row.dataset.nxGone)return;
+    e.preventDefault();e.stopPropagation();row.dataset.nxGone='1';
+    const h=row.offsetHeight;row.style.height=h+'px';row.style.overflow='hidden';row.style.transition='height .24s ease,opacity .2s ease,transform .24s ease,margin .24s ease,padding .24s ease';
+    requestAnimationFrame(()=>{row.style.opacity='0';row.style.transform='translateX(18px) scale(.98)';row.style.height='0';row.style.marginTop='0';row.style.marginBottom='0';row.style.paddingTop='0';row.style.paddingBottom='0';});
+    setTimeout(()=>row.remove(),260);
+  },true);
 
   /* ---------- routing: old dashboard → Executive Dashboard ---------- */
   const _sp=window.showPage;
