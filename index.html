@@ -1234,6 +1234,43 @@ input,select,textarea{font-size:16px!important}
 .nr-info .nd-pill{background:#fff}
 @media (max-width:760px){.ng-create{flex:1 1 100%;order:-3;justify-content:center;min-height:46px;font-size:14px}.ng-cmd .ng-q{order:-2}}
 
+/* ---- requisition entry: save animation, review, segmented submit loader ---- */
+.nl-ov{position:fixed;inset:0;z-index:170;background:rgba(11,27,58,.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px;animation:nrf .15s ease}
+.nl-card{background:#fff;border-radius:22px;padding:28px 32px;min-width:260px;max-width:92vw;text-align:center;box-shadow:0 30px 80px rgba(11,27,58,.35);animation:nlpop .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes nlpop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.nl-t{font-size:15px;font-weight:800;color:#111c3d}
+.nl-s{font-size:12px;color:#6b7a90;margin-top:5px;max-width:300px;margin-inline:auto}
+.nl-ring{display:block;width:76px;height:76px;margin:0 auto 14px}
+.nl-ring circle,.nl-ring path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.nl-ring .bg{stroke:#e1eaf6}
+.nl-ring .fg{stroke:#0b9df5;stroke-dasharray:201;stroke-dashoffset:201;transform:rotate(-90deg);transform-origin:50% 50%;animation:nlring .9s cubic-bezier(.4,0,.2,1) forwards}
+.nl-ring .ck{stroke:#16a34a;stroke-dasharray:44;stroke-dashoffset:44;animation:nlck .35s ease .8s forwards}
+@keyframes nlring{to{stroke-dashoffset:0;stroke:#16a34a}}
+@keyframes nlck{to{stroke-dashoffset:0}}
+/* segmented bar, same look as the reference: grey outline, pills fading from vivid to pale */
+.nl-bar{display:flex;gap:5px;padding:9px 10px;border:3px solid #d3dae6;border-radius:14px;background:#fff;width:fit-content;margin:0 auto 16px}
+.nl-bar i{display:block;width:17px;height:34px;border-radius:50%;background:#0a64c8;transform-origin:center;animation:nlwave 1.25s ease-in-out infinite;animation-delay:calc(var(--i)*.085s)}
+.nl-bar i:nth-child(1){background:#0a64c8}.nl-bar i:nth-child(2){background:#126fd3}.nl-bar i:nth-child(3){background:#1b7bdd}
+.nl-bar i:nth-child(4){background:#2b8be6}.nl-bar i:nth-child(5){background:#3e9bee}.nl-bar i:nth-child(6){background:#58acf3}
+.nl-bar i:nth-child(7){background:#77bdf7}.nl-bar i:nth-child(8){background:#98cdfa}.nl-bar i:nth-child(9){background:#b9defc}
+.nl-bar i:nth-child(10){background:#d3ebfd}.nl-bar i:nth-child(11){background:#e7f4fe}
+@keyframes nlwave{0%,100%{transform:scaleY(.62);opacity:.55}45%{transform:scaleY(1);opacity:1}}
+.rf-steps{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.rf-steps span{padding:4px 11px;border-radius:99px;background:#e8eef7;color:#6b7a90;white-space:nowrap}
+.rf-steps .done{background:#e6f7ee;color:#15803d}
+.rf-steps .on{background:#eaf4ff;color:#0a64c8;box-shadow:inset 0 0 0 1px #bcdcfb}
+.rf-steps i{flex:1;height:2px;background:#e1eaf6;min-width:8px}
+.rf-hint{margin-right:auto;font-size:11.5px;color:#6b7a90;max-width:300px}
+.rf-submit{min-height:38px;padding:0 20px;border:0;border-radius:11px;background:linear-gradient(135deg,#12a0f0,#0a64c8);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(10,100,200,.3);transition:transform .15s,box-shadow .2s}
+.rf-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(10,100,200,.38)}
+.rf-submit:disabled{opacity:.6;cursor:not-allowed}
+.rf-err{padding:10px 12px;border-radius:10px;background:#fdecec;color:#b91c1c;font-size:12.5px;font-weight:600}
+.rf-err[hidden]{display:none}
+.rf-draft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:10px 14px;border:1px dashed #bcdcfb;background:#f3f9ff;border-radius:12px;font-size:12.5px;font-weight:600;color:#26324f}
+.rf-draft[hidden]{display:none}
+@media (max-width:700px){.rf-hint{flex:1 1 100%;max-width:none;margin:0 0 4px}.nr-ft .ng-btn,.nr-ft .rf-submit{flex:1}}
+@media (prefers-reduced-motion:reduce){.nl-bar i{animation:none}.nl-ring .fg,.nl-ring .ck{animation-duration:.01s;animation-delay:0s}}
+
 </style>
 </head>
 <body>
@@ -9190,6 +9227,93 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     actions:r=>'<button type="button" class="ng-btn" data-ngact="view" data-key="'+esc(r.key)+'">View</button>'+(window.rqPdf?'<button type="button" class="ng-btn ng-ghost" data-ngact="rqpdf" data-key="'+esc(r.key)+'">Print</button>':''),
     csv:r=>[r.no,fmtD(r.date),r.label,r.summary,r.n,r.by,r.status],csvh:['Requisition No','Date','Project','Items','Total items','Requested by','Status']};
 
+  /* ---------- Requisition entry flow: Save (animated) → Review → Submit (segmented loader) ---------- */
+  const RF_KEY='mars_rq_draft_v1',_rqOrig=window.rqSubmit;window.__rqOrig=_rqOrig;
+  const rfEl=id=>document.getElementById(id);
+  function rfRead(){
+    try{if(typeof buildMaterialUnitMap==='function')buildMaterialUnitMap();}catch(e){}
+    const prj=(rfEl('rqPrj')||{}).value||'',rows=Array.from((rfEl('rqRows')||{children:[]}).children);
+    const all=rows.map(r=>({m:(r.querySelector('.rq-m')||{}).value||'',q:(r.querySelector('.rq-q')||{}).value||'',d:(r.querySelector('.rq-d')||{}).value||'',l:(r.querySelector('.rq-l')||{}).value||'',n:(r.querySelector('.rq-n')||{}).value||''}));
+    const items=all.map(x=>{const m=x.m.trim(),qty=parseFloat(x.q)||0;let unit='',bal='';
+      try{unit=(typeof materialUnitMap!=='undefined'&&materialUnitMap[m.toLowerCase()])||'';}catch(e){}
+      try{bal=m?Math.round(computeCurrentBalance(prj,m)*100)/100:'';}catch(e){}
+      return{material:m,qty,unit,reqDate:x.d,loc:x.l.trim(),remark:x.n.trim(),bal};}).filter(i=>i.material&&i.qty>0);
+    return{prj,items,all};
+  }
+  function rfValid(d){
+    if(!d.items.length){showToast('Add at least one item with quantity.','error');return false;}
+    if(d.items.some(i=>!i.reqDate)){showToast('Enter the required date for every item.','error');return false;}
+    return true;
+  }
+  const rfSaveDraft=d=>{try{localStorage.setItem(RF_KEY,JSON.stringify({prj:d.prj,rows:d.all,at:Date.now()}));}catch(e){}};
+  const rfClearDraft=()=>{try{localStorage.removeItem(RF_KEY);}catch(e){}};
+  const rfDraft=()=>{try{return JSON.parse(localStorage.getItem(RF_KEY)||'null');}catch(e){return null;}};
+  const rfWait=ms=>new Promise(r=>setTimeout(r,ms));
+  function nlOpen(html){nlClose();const o=document.createElement('div');o.id='nlOv';o.className='nl-ov';o.innerHTML='<div class="nl-card" role="status" aria-live="polite">'+html+'</div>';document.body.appendChild(o);return o;}
+  function nlClose(){const o=rfEl('nlOv');if(o)o.remove();}
+  const BAR='<div class="nl-bar" aria-hidden="true">'+Array.from({length:11},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>';
+  const RING='<svg class="nl-ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="bg" cx="36" cy="36" r="32"/><circle class="fg" cx="36" cy="36" r="32"/><path class="ck" d="M22 37l10 10 18-21" fill="none"/></svg>';
+  function rfReview(d){
+    const info=[['Project',esc(prjLabel(d.prj))],['Requested by',esc(window.currentEngineerName||'Admin')],['Date',fmtD(Date.now())],['Total items',d.items.length]];
+    const its=d.items.map((i,k)=>{const rows=[['Quantity',num(i.qty)+' '+esc(i.unit||'')],['Required date',esc(i.reqDate)],['Location',i.loc?esc(i.loc):'—'],['Remark',i.remark?esc(i.remark):'—']];
+      if(i.bal!=='')rows.push(['Current balance',num(i.bal)+' '+esc(i.unit||'')]);
+      return '<div class="nr-item"><div class="nr-ih"><span class="nr-sl">'+(k+1)+'</span><b>'+esc(i.material)+'</b></div>'+rows.map(x=>'<div class="nr-kv"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';}).join('');
+    const ov=document.createElement('div');ov.id='rfOv';ov.className='nr-ov';
+    ov.innerHTML='<div class="nr-dlg" role="dialog" aria-modal="true" aria-label="Review requisition"><div class="nr-hd"><h3>Review Requisition</h3><button type="button" class="nr-x" aria-label="Close">×</button></div>'
+      +'<div class="nr-bd"><div class="rf-steps"><span class="done">1 · Fill in</span><i></i><span class="on">2 · Review</span><i></i><span>3 · Submit</span></div>'
+      +'<div class="nr-card nr-info"><div class="nr-ct">Requisition information</div>'+info.map(x=>'<div class="nr-kv nr-kv-s"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'
+      +'<div class="nr-card"><div class="nr-ct">Item details <em>'+d.items.length+'</em></div><div class="nr-igrid">'+its+'</div></div>'
+      +'<div class="rf-err" id="rfErr" hidden></div></div>'
+      +'<div class="nr-ft"><span class="rf-hint">Your draft is saved. Nothing is sent until you press Submit.</span><button type="button" class="ng-btn ng-ghost" data-rf="back">Back to edit</button><button type="button" class="rf-submit" data-rf="submit">Submit requisition</button></div></div>';
+    document.body.appendChild(ov);document.documentElement.classList.add('nr-lock');
+    const close=()=>{ov.remove();document.documentElement.classList.remove('nr-lock');};
+    ov.addEventListener('click',e=>{
+      if(ov.dataset.busy)return;
+      if(e.target===ov||e.target.closest('.nr-x')||e.target.closest('[data-rf=back]')){close();return;}
+      if(e.target.closest('[data-rf=submit]'))rfSubmitNow(ov,close);
+    });
+  }
+  async function rfSubmitNow(ov,close){
+    ov.dataset.busy='1';const first=(rfEl('rqRows')||{}).firstElementChild;
+    ov.querySelectorAll('button').forEach(b=>b.disabled=true);
+    nlOpen(BAR+'<div class="nl-t">Submitting requisition…</div><div class="nl-s">Please wait, do not close or tap again.</div>');
+    const t0=Date.now();let ok=false;
+    try{await window.__rqOrig();}catch(e){console.error(e);}
+    const now=(rfEl('rqRows')||{}).firstElementChild;ok=!!first&&now!==first;      // the original code clears the form only when the save succeeded
+    const left=900-(Date.now()-t0);if(left>0)await rfWait(left);                     // never flash: keep the loader visible long enough to read
+    if(ok){
+      nlOpen(RING+'<div class="nl-t">Requisition sent to DPM</div><div class="nl-s">Approval flow: DPM → Executive Director → Procurement</div>');
+      rfClearDraft();rfDraftBar();await rfWait(1300);nlClose();close();
+      if(window.currentPage==='requisition'){const l=rfEl('rqList');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});}
+    }else{
+      nlClose();delete ov.dataset.busy;ov.querySelectorAll('button').forEach(b=>b.disabled=false);
+      const er=rfEl('rfErr');if(er){er.hidden=false;er.textContent='Could not send. Your data is safe; check the connection and press Submit again.';}
+    }
+  }
+  window.rqSubmit=async function(){
+    const d=rfRead();if(!rfValid(d))return;
+    rfSaveDraft(d);
+    nlOpen(RING+'<div class="nl-t">Saving requisition…</div><div class="nl-s">Keeping a draft so nothing is lost</div>');
+    await rfWait(1150);nlClose();rfReview(d);
+  };
+  /* saved-draft banner above the item rows */
+  function rfDraftBar(){
+    const form=rfEl('rqForm'),rows=rfEl('rqRows');if(!form||!rows)return;
+    let bar=rfEl('rfDraftBar');if(!bar){bar=document.createElement('div');bar.id='rfDraftBar';bar.className='rf-draft';bar.hidden=true;rows.parentNode.insertBefore(bar,rows);
+      bar.addEventListener('click',e=>{const a=e.target.closest('[data-rfd]');if(!a)return;
+        if(a.dataset.rfd==='discard'){rfClearDraft();rfDraftBar();return;}
+        const dr=rfDraft();if(!dr)return;const sel=rfEl('rqPrj');if(sel&&Array.from(sel.options).some(o=>o.value===dr.prj))sel.value=dr.prj;
+        rows.innerHTML='';(dr.rows.length?dr.rows:[{}]).forEach(x=>{window.rqAddRow();const r=rows.lastElementChild;
+          [['.rq-m','m'],['.rq-q','q'],['.rq-d','d'],['.rq-l','l'],['.rq-n','n']].forEach(p=>{const el=r.querySelector(p[0]);if(el&&x[p[1]]!=null)el.value=x[p[1]];});});
+        rfClearDraft();rfDraftBar();showToast('Draft restored.');});}
+    const dr=rfDraft(),empty=Array.from(rows.children).every(r=>!((r.querySelector('.rq-m')||{}).value||'').trim());
+    if(dr&&dr.rows&&dr.rows.some(x=>(x.m||'').trim())&&empty&&!form.classList.contains('hidden')){
+      const n=dr.rows.filter(x=>(x.m||'').trim()).length;
+      bar.innerHTML='<span>Saved draft · '+n+' item'+(n===1?'':'s')+' · '+fmtD(dr.at)+'</span><span><button type="button" class="ng-btn" data-rfd="restore">Restore</button><button type="button" class="ng-btn ng-ghost" data-rfd="discard">Discard</button></span>';bar.hidden=false;
+    }else bar.hidden=true;
+  }
+  (function(){const b=document.querySelector('#rqForm button[onclick="rqSubmit()"]');if(b)b.textContent='Save & Review';})();
+
   function gshell(key){
     const cfg=GP[key],sec=document.getElementById(cfg.id);if(!sec||sec.dataset.ng)return sec;sec.dataset.ng='1';
     const g=GRID[key];gs[key]={q:'',prj:'',stat:'',from:'',to:'',sort:{k:g.cols[1].k,d:-1},page:1,open:{},size:15};
@@ -9278,6 +9402,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(window.currentPage==='dashboard')r=_sp.call(this,'nxdash-exec');
     const cp=window.currentPage;
     if(GP[cp])grender(cp);
+    if(cp==='requisition')rfDraftBar();
     if(PAGES[cp]){render(cp);
       document.querySelectorAll('.mobile-bottom button[data-page]').forEach(b=>b.classList.toggle('mb-active',b.dataset.page==='dashboard'));}
     return r;
@@ -9296,6 +9421,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     let ready=false;try{ready=!!(window.currentAccessRole||isAdmin);}catch(e){ready=!!window.currentAccessRole;}
     if(cp==='dashboard'&&ready){showPage('nxdash-exec');return;}
     if(GP[cp]&&!document.hidden)grender(cp);
+    if(cp==='requisition'&&!document.hidden&&!rfEl('rfOv'))rfDraftBar();
     if(PAGES[cp]&&!document.hidden)render(cp);
   },2500);
 })();
