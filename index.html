@@ -1272,7 +1272,6 @@ input,select,textarea{font-size:16px!important}
 @media (prefers-reduced-motion:reduce){.nl-bar i{animation:none}.nl-ring .fg,.nl-ring .ck{animation-duration:.01s;animation-delay:0s}}
 
 /* ===== action buttons: red cancel ×, green VIEW, yellow pending box — with smooth, GPU-only animation ===== */
-.nx-pend{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:5px;overflow:visible}
 .mpill.mp-pending svg.nx-pend{width:19px!important;height:19px!important;stroke:none!important;fill:none!important;margin-right:5px}
 .nd-pill .nx-pend{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
 /* red glossy cancel / remove */
@@ -1287,20 +1286,40 @@ input,select,textarea{font-size:16px!important}
 .rq-row button[onclick*=".remove()"]:hover svg,.item-row button[onclick*=".remove()"]:hover svg{transform:rotate(90deg)}
 .item-row>button[onclick*=".remove()"],.verify-row>button[onclick*=".remove()"]{min-width:32px;height:32px;border-radius:10px!important}
 button[onclick^="rqCancelItem"]{display:inline-flex;gap:6px;min-width:0;height:34px;padding:0 14px!important;border-radius:11px!important;font-size:12px;font-weight:800}
-/* green glossy VIEW */
-.nx-view,.ng-btn[data-ngact="view"]{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;margin:8px 8px 0 0;border:2px solid #5af471;border-radius:12px;color:#fff;font:inherit;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;
-  background:linear-gradient(180deg,#45ee5b 0%,#22bd3d 55%,#15902d 100%);text-shadow:0 1px 1px rgba(0,70,20,.35);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,80,20,.22),0 6px 14px rgba(22,163,74,.35);
-  will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,filter .22s ease}
-.nx-view:hover,.ng-btn[data-ngact="view"]:hover{transform:translateY(-1px) scale(1.03);filter:brightness(1.06);box-shadow:inset 0 2px 0 rgba(255,255,255,.42),inset 0 -3px 0 rgba(0,80,20,.22),0 10px 20px rgba(22,163,74,.45)}
-.nx-view:active,.ng-btn[data-ngact="view"]:active{transform:scale(.94);box-shadow:inset 0 3px 6px rgba(0,80,20,.35),0 2px 6px rgba(22,163,74,.3)}
-.nx-view:focus-visible,.rq-row button[onclick*=".remove()"]:focus-visible{outline:3px solid rgba(18,160,240,.55);outline-offset:2px}
-.ng-btn[data-ngact="view"]{margin:0 0 0 6px;min-height:32px;padding:0 14px;font-size:12px}
 /* new item rows glide in */
 .rq-row,.item-row{animation:nxin .24s cubic-bezier(.2,.8,.3,1)}
 @keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nx-view,.rq-row,.item-row,.rq-row button,.ng-btn{animation:none!important;transition:none!important}}
 button[onclick^="rqCancelItem"]{min-height:34px!important;height:34px!important}
+
+/* ===== icon buttons: eye (View), printer (Print), hourglass (Pending) — light animation, no heavy work ===== */
+.nx-pend{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5px;overflow:visible}
+.nx-pend .ring{transform-box:view-box;transform-origin:50px 52px;animation:nxspin 6s linear infinite}
+@keyframes nxspin{to{transform:rotate(360deg)}}
+.nx-ib{position:relative;display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;min-height:0!important;padding:0!important;margin:6px 8px 0 0;border:0!important;border-radius:14px;background:none!important;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform;transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .2s ease,filter .2s ease}
+.nx-ib svg{display:block;width:100%;height:100%}
+.nx-ib:hover{transform:translateY(-2px) scale(1.06)}
+.nx-ib:active{transform:scale(.88)}
+.nx-ib:focus-visible{outline:3px solid rgba(18,160,240,.55);outline-offset:2px}
+.nx-view{background:#fff!important;border:1px solid #d5e0ef!important;padding:7px!important;box-shadow:0 3px 10px rgba(0,168,224,.2)}
+.nx-view:hover{box-shadow:0 8px 18px rgba(0,168,224,.38)}
+.nx-print{box-shadow:0 6px 14px rgba(80,129,251,.4)}
+.nx-print:hover{box-shadow:0 10px 20px rgba(80,129,251,.52)}
+.nx-print.nx-wide{width:auto;height:44px;display:inline-flex;align-items:center;gap:9px;padding:0 16px 0 0!important;background:#eef3ff!important;border:1px solid #cfdcff!important;color:#26324f;font:inherit;font-size:12.5px;font-weight:700;box-shadow:none}
+.nx-print.nx-wide svg{width:44px;height:44px;flex:none;border-radius:14px;box-shadow:0 4px 10px rgba(80,129,251,.4)}
+.nx-lb{white-space:nowrap}
+.nx-eye .pupil{transform-box:fill-box;transform-origin:center;transition:transform .25s ease}
+.nx-view:hover .pupil{transform:translate(7px,-4px) scale(1.06)}
+.nx-view.pop svg{animation:nxblink .34s ease}
+@keyframes nxblink{0%,100%{transform:scaleY(1)}40%{transform:scaleY(.12)}}
+.nx-print .paper{transform-box:fill-box;transform-origin:center}
+.nx-print:hover .paper,.nx-print.pop .paper{animation:nxpaper .45s ease}
+@keyframes nxpaper{0%{transform:translateY(-10px);opacity:.3}60%{transform:translateY(2px);opacity:1}100%{transform:none}}
+.nx-ib.busy{pointer-events:none}
+.nx-ib.busy::after{content:"";position:absolute;inset:-3px;border-radius:17px;border:3px solid transparent;border-top-color:#0b9df5;animation:nxspin .7s linear infinite}
+.rq-row button[onclick*=".remove()"]:focus-visible{outline:3px solid rgba(18,160,240,.55);outline-offset:2px}
+@media (max-width:700px){.nx-ib{margin-right:6px}}
+@media (prefers-reduced-motion:reduce){.nx-ib,.nx-eye .pupil,.nx-pend .ring{animation:none!important;transition:none!important}.nx-ib .paper{animation:none!important}}
 
 </style>
 </head>
@@ -9154,7 +9173,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           kpi({label:'Items received',value:rows.reduce((a,r)=>a+r.items.length,0),sub:'Line items',tone:'purple',icon:'truck'}),
           kpi({label:'Suppliers',value:new Set(rows.flatMap(r=>r.sup)).size,sub:'Delivered materials',tone:'amber',icon:'user'})].join('');},
       detail:r=>tbl([['Material'],['Unit'],['Qty','right'],['Supplier'],['Cum. stock','right'],['Ledger pg'],['Challan / note']],r.items.map(i=>[esc(i.material),esc(i.unit||''),'<span class="nd-num">'+num(i.receivedQty!=null?i.receivedQty:i.qty)+'</span>',esc(i.supplier||'—'),'<span class="nd-num">'+(i.cumStock!=null?num(i.cumStock):'—')+'</span>',esc(i.ledgerPage||'—'),esc([i.challanNo?'Challan '+i.challanNo:'',i.receiveNote||''].filter(Boolean).join(' · ')||'—')]))||'',
-      actions:r=>(myRole()!=='proc'?'<button type="button" class="ng-btn" data-ngact="mrr" data-rid="'+esc(r.rid)+'" data-no="'+esc(r.no)+'">Print</button>':'')+'<button type="button" class="ng-btn ng-ghost" data-ngact="req" data-no="'+esc(r.reqNo)+'">Requisition</button>',
+      actions:r=>(myRole()!=='proc'?'<button type="button" class="nx-ib nx-print" data-ngact="mrr" data-rid="'+esc(r.rid)+'" data-no="'+esc(r.no)+'" aria-label="Print MRR" title="Print MRR">'+PRINT+'</button>':'')+'<button type="button" class="ng-btn ng-ghost" data-ngact="req" data-no="'+esc(r.reqNo)+'">Requisition</button>',
       csv:r=>[r.no,fmtD(r.date),r.reqNo,r.prj,r.items.length,r.sup.join('; '),r.by,r.challan],csvh:['MRR No','Date','Requisition','Project','Items','Supplier','Received by','Challan']},
     'nxlist-rfq':{
       rows(){const inv=window.marsRFQInv?marsRFQInv():{};return (window.marsRFQs?marsRFQs():[]).filter(rf=>inScopeP(rf.prjNo)).map(rf=>{
@@ -9255,7 +9274,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       kpi({label:'Pending approval',value:rows.filter(r=>r.status==='Pending DPM'||r.status==='Pending ED').length,sub:'DPM or ED',tone:'amber',icon:'pen'}),
       kpi({label:'Completed',value:rows.filter(r=>r.status==='Completed').length,sub:'Delivered and closed',tone:'green',icon:'shield'})].join('');},
     open:r=>reqModal(r.raw),
-    actions:r=>'<button type="button" class="ng-btn" data-ngact="view" data-key="'+esc(r.key)+'">View</button>'+(window.rqPdf?'<button type="button" class="ng-btn ng-ghost" data-ngact="rqpdf" data-key="'+esc(r.key)+'">Print</button>':''),
+    actions:r=>'<button type="button" class="nx-ib nx-view" data-ngact="view" data-key="'+esc(r.key)+'" aria-label="View details" title="View details">'+EYE+'</button>'+(window.rqPdf?'<button type="button" class="nx-ib nx-print" data-ngact="rqpdf" data-key="'+esc(r.key)+'" aria-label="Print" title="Print">'+PRINT+'</button>':''),
     csv:r=>[r.no,fmtD(r.date),r.label,r.summary,r.n,r.by,r.status],csvh:['Requisition No','Date','Project','Items','Total items','Requested by','Status']};
 
   /* ---------- Requisition entry flow: Save (animated) → Review → Submit (segmented loader) ---------- */
@@ -9425,21 +9444,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('ng-row')){e.preventDefault();e.target.click();}});
 
   /* ---------- action buttons & pending icon: red ×, green View, yellow pending box ---------- */
-  const PEND_SVG='<svg class="nx-pend" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 9c0-1.5 1-2.5 2.5-2.5h4.8c.4 0 .7.2.9.6.6 1.1 1.6 1.8 2.6 1.8s2-.7 2.6-1.8c.2-.4.5-.6.9-.6h4.8c1.5 0 2.5 1 2.5 2.5v9.6c0 1.5-1 2.5-2.5 2.5H4.7c-1.5 0-2.5-1-2.5-2.5z" fill="#f2cc00" stroke="none"/><path d="M3.6 8.6l2.9-3.4c.6-.7 1.3-1.1 2.2-1.1h6.6c.9 0 1.6.4 2.2 1.1l2.9 3.4" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14.6" r="4.3" fill="none" stroke="#34495e" stroke-width="1.5"/><path d="M12 12.2v2.6l2.1 1.1" fill="none" stroke="#34495e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const PEND_SVG='<svg class="nx-pend" viewBox="0 0 100 100" aria-hidden="true"><circle cx="48" cy="52" r="29" fill="#f3ef3f"/><g class="ring" fill="none" stroke="#111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M48 89A37 37 0 1 1 79 28"/><path d="M69 20l11 6-5 11"/><path d="M85 40A37 37 0 0 1 82 72" stroke-dasharray="9 8"/><path d="M74 82A37 37 0 0 1 54 89" stroke-dasharray="9 8"/></g><g fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="square"><path d="M39 38h22M39 66h22"/><path d="M41 38v7l18 14v7M59 38v7L41 59v7"/></g></svg>';
+  const EYE='<svg class="nx-eye" viewBox="0 0 512 512" aria-hidden="true"><path fill="#00a8e0" d="M0 256C80 156 168 118 256 118s176 38 256 138c-80 100-168 139-256 139S80 356 0 256z"/><circle cx="256" cy="256" r="107" fill="#fff"/><g class="pupil"><circle cx="256" cy="256" r="63" fill="#333e48"/><circle cx="300" cy="214" r="17" fill="#fff"/></g></svg>';
+  const PRINT='<svg class="nx-prt" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="26" fill="#5081fb"/><path d="M64 24L100 50V74A26 26 0 0 1 74 100H34L20 66Z" fill="#4067d0"/><rect x="33" y="20" width="34" height="14" rx="2.5" fill="#fff"/><rect x="17" y="33" width="66" height="30" rx="5" fill="#fff"/><rect x="22" y="42" width="6" height="3.6" rx="1.8" fill="#5081fb"/><g class="paper"><rect x="32" y="55" width="36" height="28" rx="3.5" fill="#fff" stroke="#5081fb" stroke-width="3"/><path d="M40 64h20M40 70h20M40 76h20" stroke="#5081fb" stroke-width="2.6" stroke-linecap="round"/></g></svg>';
   const _mp=window.marsPill;
   if(typeof _mp==='function')window.marsPill=function(kind,text){const h=_mp.apply(this,arguments);return kind==='pending'?h.replace(/<svg[\s\S]*?<\/svg>/,PEND_SVG):h;};
   // green VIEW button next to every PDF button (requisition list + track), opens the details dialog
+  const PRINT_FNS=['rqPdf','poPrint','mrrPrint','csPrint','rfqPrint','gpPrint','shReqPrint','shGPPrint','printVerification'];
+  const printSel=PRINT_FNS.map(f=>'button[onclick^="'+f+'("]:not([data-nxp])').join(',');
   function nxEnhance(){
-    document.querySelectorAll('button[onclick^="rqPdf("]:not([data-nxv])').forEach(b=>{
-      b.dataset.nxv='1';const m=/rqPdf\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
-      const v=document.createElement('button');v.type='button';v.className='nx-view';v.dataset.nxv='1';v.dataset.rid=m[1];v.textContent='View';v.setAttribute('aria-label','View requisition details');
-      b.parentNode.insertBefore(v,b);
+    document.querySelectorAll(printSel).forEach(b=>{
+      const oc=b.getAttribute('onclick')||'';if(/^printVerificationLog/.test(oc))return;
+      b.dataset.nxp='1';const label=(b.textContent||'').trim()||'Print',short=/^(pdf|print)$/i.test(label);
+      b.classList.add('nx-ib','nx-print');if(!short)b.classList.add('nx-wide');
+      b.setAttribute('aria-label',label);b.title=label;
+      b.innerHTML=PRINT+(short?'':'<span class="nx-lb">'+esc(label)+'</span>');
+      const m=/^rqPdf\('([^']+)'\)/.exec(oc);
+      if(m&&!b.parentNode.querySelector('.nx-view[data-rid="'+m[1]+'"]')){
+        const v=document.createElement('button');v.type='button';v.className='nx-ib nx-view';v.dataset.rid=m[1];v.setAttribute('aria-label','View details');v.title='View details';v.innerHTML=EYE;
+        b.parentNode.insertBefore(v,b);
+      }
     });
   }
   document.addEventListener('click',e=>{
     const v=e.target.closest&&e.target.closest('.nx-view[data-rid]');if(!v)return;e.preventDefault();e.stopPropagation();
     const r=(window.marsReqs?marsReqs():[]).find(x=>x.id===v.dataset.rid);if(r)reqModal(r);else showToast('Requisition not found.','error');
   },true);
+  let lastIb=null;
+  document.addEventListener('click',e=>{const ib=e.target.closest&&e.target.closest('.nx-ib');if(!ib)return;lastIb=ib;ib.classList.remove('pop');void ib.offsetWidth;ib.classList.add('pop');setTimeout(()=>ib.classList.remove('pop'),450);},true);
+  const nxBusy=()=>{const b=lastIb;if(b){b.classList.add('busy');setTimeout(()=>b.classList.remove('busy'),1500);}};
+  PRINT_FNS.concat(['shRepPdf']).forEach(n=>{const f=window[n];if(typeof f!=='function')return;
+    window[n]=function(){const a=arguments,t=this;nxBusy();
+      return new Promise(res=>requestAnimationFrame(()=>setTimeout(()=>{try{res(f.apply(t,a));}catch(x){console.error(x);res();}},50)));};});
   let nxRaf=0;const nxQueue=()=>{if(nxRaf)return;nxRaf=requestAnimationFrame(()=>{nxRaf=0;nxEnhance();});};
   ['rqList','trkList'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(nxQueue).observe(el,{childList:true,subtree:true});});
   nxEnhance();
