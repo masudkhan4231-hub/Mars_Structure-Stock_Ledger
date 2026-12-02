@@ -1274,23 +1274,10 @@ input,select,textarea{font-size:16px!important}
 /* ===== action buttons: red cancel ×, green VIEW, yellow pending box — with smooth, GPU-only animation ===== */
 .mpill.mp-pending svg.nx-pend{width:19px!important;height:19px!important;stroke:none!important;fill:none!important;margin-right:5px}
 .nd-pill .nx-pend{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
-/* red glossy cancel / remove */
-.rq-row button[onclick*=".remove()"],.item-row button[onclick*=".remove()"],.verify-row button[onclick*=".remove()"],button[onclick^="rqCancelItem"]{
-  position:relative;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0!important;border:0!important;border-radius:14px!important;color:#fff!important;
-  background:linear-gradient(180deg,#ff7b7b 0%,#ef3340 48%,#cd1b2b 100%)!important;
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.42),inset 0 -3px 0 rgba(120,0,10,.24),0 6px 14px rgba(220,38,38,.35)!important;
-  cursor:pointer;will-change:transform;transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,filter .22s ease}
-.rq-row button[onclick*=".remove()"]:hover,.item-row button[onclick*=".remove()"]:hover,.verify-row button[onclick*=".remove()"]:hover,button[onclick^="rqCancelItem"]:hover{transform:translateY(-1px) scale(1.06);filter:brightness(1.06);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(120,0,10,.24),0 10px 20px rgba(220,38,38,.45)!important}
-.rq-row button[onclick*=".remove()"]:active,.item-row button[onclick*=".remove()"]:active,.verify-row button[onclick*=".remove()"]:active,button[onclick^="rqCancelItem"]:active{transform:scale(.9);box-shadow:inset 0 3px 6px rgba(120,0,10,.35),0 2px 6px rgba(220,38,38,.3)!important}
-.rq-row button[onclick*=".remove()"] svg,.item-row button[onclick*=".remove()"] svg,.verify-row button[onclick*=".remove()"] svg{width:20px!important;height:20px!important;stroke:#fff!important;stroke-width:3.6!important;stroke-linecap:round;fill:none;filter:drop-shadow(0 1px 1px rgba(120,0,10,.35));transition:transform .22s ease}
-.rq-row button[onclick*=".remove()"]:hover svg,.item-row button[onclick*=".remove()"]:hover svg{transform:rotate(90deg)}
-.item-row>button[onclick*=".remove()"],.verify-row>button[onclick*=".remove()"]{min-width:32px;height:32px;border-radius:10px!important}
-button[onclick^="rqCancelItem"]{display:inline-flex;gap:6px;min-width:0;height:34px;padding:0 14px!important;border-radius:11px!important;font-size:12px;font-weight:800}
 /* new item rows glide in */
 .rq-row,.item-row{animation:nxin .24s cubic-bezier(.2,.8,.3,1)}
 @keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.nx-view,.rq-row,.item-row,.rq-row button,.ng-btn{animation:none!important;transition:none!important}}
-button[onclick^="rqCancelItem"]{min-height:34px!important;height:34px!important}
 
 /* ===== icon buttons: eye (View), printer (Print), hourglass (Pending) — light animation, no heavy work ===== */
 .nx-pend{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5px;overflow:visible}
@@ -1320,6 +1307,60 @@ button[onclick^="rqCancelItem"]{min-height:34px!important;height:34px!important}
 .rq-row button[onclick*=".remove()"]:focus-visible{outline:3px solid rgba(18,160,240,.55);outline-offset:2px}
 @media (max-width:700px){.nx-ib{margin-right:6px}}
 @media (prefers-reduced-motion:reduce){.nx-ib,.nx-eye .pupil,.nx-pend .ring{animation:none!important;transition:none!important}.nx-ib .paper{animation:none!important}}
+
+/* ===== edit / delete / cancel icon buttons — one consistent, well-fitted size system ===== */
+.nx-ib{box-sizing:border-box;flex:none;aspect-ratio:auto}
+.nx-ib.nx-sm{width:34px;height:34px;border-radius:11px;margin:2px 4px 2px 0}
+.nx-ib.nx-sm.nx-view{padding:5px!important}
+.nx-ib.nx-sm.nx-wide{width:auto}
+.nx-edit,.nx-del{padding:8px!important}
+.nx-edit{background:#eaf4ff!important;border:1px solid #cfe0f6!important;box-shadow:0 2px 8px rgba(42,123,201,.18)}
+.nx-del{background:#fff0f0!important;border:1px solid #ffd3d3!important;box-shadow:0 2px 8px rgba(242,0,0,.14)}
+.nx-edit:hover{box-shadow:0 8px 16px rgba(42,123,201,.35)}
+.nx-del:hover{box-shadow:0 8px 16px rgba(242,0,0,.3)}
+.nx-sm.nx-edit,.nx-sm.nx-del{padding:6px!important}
+.nx-edit .pen{transform-box:fill-box;transform-origin:20% 90%;transition:transform .25s ease}
+.nx-edit:hover .pen,.nx-edit.pop .pen{transform:rotate(-9deg) translate(3px,-3px)}
+.nx-del .lid{transform-box:fill-box;transform-origin:0 100%;transition:transform .22s ease}
+.nx-del:hover .lid,.nx-del.pop .lid{transform:translateY(-14px) rotate(-14deg)}
+.nx-edit.nx-wide,.nx-del.nx-wide,.nx-cancel.nx-wide{width:auto;height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 8px!important;font:inherit;font-size:12.5px;font-weight:700;color:#26324f}
+.nx-sm.nx-edit.nx-wide,.nx-sm.nx-del.nx-wide,.nx-sm.nx-cancel.nx-wide{height:34px;padding:0 12px 0 6px!important}
+.nx-edit.nx-wide svg,.nx-del.nx-wide svg,.nx-cancel.nx-wide svg{width:24px;height:24px;flex:none}
+.nx-del.nx-wide{color:#b91c1c}
+.nx-cancel{background:#fff5f5!important;border:1px solid #ffd3d3!important;box-shadow:none;padding:0 12px 0 6px!important;height:34px;width:auto;display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;font-weight:800;color:#b91c1c}
+.nx-cancel svg{width:22px;height:22px;flex:none}
+.nx-cancel:hover{box-shadow:0 6px 14px rgba(220,38,38,.25)}
+.rq-row .nx-del{width:44px;height:44px}
+/* popups */
+.nd-dgo{position:fixed;inset:0;z-index:260;background:rgba(55,65,81,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:nrf .15s ease;transition:opacity .14s ease}
+.nd-dgo.out{opacity:0}
+.nd-dg{position:relative;width:100%;max-width:400px;background:#fff;border-radius:16px;padding:26px 24px 22px;text-align:center;box-shadow:0 24px 70px rgba(11,27,58,.4);animation:nlpop .26s cubic-bezier(.2,.9,.3,1.2)}
+.nd-dg-x{position:absolute;top:10px;right:12px;width:32px;height:32px;border:0;background:none;color:#9aa3b2;font-size:24px;line-height:1;cursor:pointer;border-radius:9px;transition:background .15s,color .15s}
+.nd-dg-x:hover{background:#f3f5f9;color:#111c3d}
+.nd-dgi{display:grid;place-items:center;margin:0 auto 14px}
+.nd-dgi-error{width:58px;height:58px;border-radius:50%;background:#fde4e4}
+.nd-dgx{width:26px;height:26px;stroke-dasharray:18;stroke-dashoffset:18;animation:nlck .32s ease .12s forwards}
+.nd-dgx path{stroke-dasharray:18;stroke-dashoffset:18;animation:nlck .32s ease .12s forwards}
+.nd-dgw{width:78px;height:78px}
+.nd-dgw .rg{stroke-dasharray:195;stroke-dashoffset:195;animation:nlck .55s ease forwards;transform-origin:center}
+.nd-dgw path,.nd-dgw circle:last-child{transform-box:fill-box;transform-origin:center;animation:nxpopin .35s cubic-bezier(.2,.9,.3,1.4) .35s both}
+@keyframes nxpopin{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+.nd-dgt{font-size:17px;font-weight:800;color:#111c3d;margin-bottom:6px}
+.nd-dgm{font-size:13.5px;color:#6b7280;line-height:1.55;margin-bottom:20px;white-space:pre-line;overflow-wrap:anywhere}
+.nd-dg-confirm .nd-dgm,.nd-dg-danger .nd-dgm,.nd-dg-info .nd-dgm{font-size:15px;color:#6b7280}
+.nd-dga{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nd-b{min-height:42px;padding:0 22px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid transparent;will-change:transform;transition:transform .15s cubic-bezier(.2,.8,.3,1),box-shadow .2s,filter .2s,background .15s}
+.nd-b:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.nd-b:active{transform:scale(.95)}
+.nd-b:focus-visible{outline:3px solid rgba(18,160,240,.5);outline-offset:2px}
+.nd-b-red{background:#dc2626;color:#fff;box-shadow:0 6px 14px rgba(220,38,38,.3)}
+.nd-b-blue{background:#0a64c8;color:#fff;box-shadow:0 6px 14px rgba(10,100,200,.3)}
+.nd-b-ghost{background:#fff;color:#111c3d;border-color:#e1e5ec}
+.nd-b-out{background:#fff;color:#0a64c8;border-color:#0a64c8}
+.nd-dg-error .nd-b{width:100%}
+.nd-dg-logout{max-width:360px}
+@media (max-width:480px){.nd-dg{padding:24px 18px 18px}.nd-dga .nd-b{flex:1 1 40%}}
+@media (prefers-reduced-motion:reduce){.nd-dg,.nd-dgo,.nd-dgx,.nd-dgx path,.nd-dgw .rg,.nd-dgw path,.nd-dgw circle{animation:none!important;stroke-dashoffset:0!important}}
 
 </style>
 </head>
@@ -9450,20 +9491,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const _mp=window.marsPill;
   if(typeof _mp==='function')window.marsPill=function(kind,text){const h=_mp.apply(this,arguments);return kind==='pending'?h.replace(/<svg[\s\S]*?<\/svg>/,PEND_SVG):h;};
   // green VIEW button next to every PDF button (requisition list + track), opens the details dialog
+  /* ---------- Edit / Delete icons, fitted icon buttons, and popups (error / confirm / logout) ---------- */
+  const EDIT='<svg class="nx-edi" viewBox="0 0 448 448" aria-hidden="true"><path d="M228 124H96a58 58 0 0 0-58 58v172a58 58 0 0 0 58 58h172a58 58 0 0 0 58-58V220" fill="none" stroke="#2a7bc9" stroke-width="16" stroke-linecap="round"/><g class="pen"><polygon points="150,246 281,113 337,169 205,301" fill="#2a7bc9"/><polygon points="136,262 190,316 117,336" fill="#3a4553"/><path d="M297 99L353 43a42 42 0 0 1 59 59l-56 56z" fill="#3a4553"/></g></svg>';
+  const TRASH='<svg class="nx-tra" viewBox="0 0 512 512" aria-hidden="true"><g class="lid" fill="#f20000"><rect x="170" y="0" width="172" height="50" rx="14"/><path d="M50 144v-26a40 40 0 0 1 40-40h332a40 40 0 0 1 40 40v26z"/></g><path d="M84 172h344l-24 318a22 22 0 0 1-22 22H130a22 22 0 0 1-22-22z" fill="#f20000"/><rect x="190" y="218" width="30" height="232" rx="15" fill="#fff"/><rect x="293" y="218" width="30" height="232" rx="15" fill="#fff"/></svg>';
+  const XCIRC='<svg class="nx-xc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fde4e4"/><path d="M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
   const PRINT_FNS=['rqPdf','poPrint','mrrPrint','csPrint','rfqPrint','gpPrint','shReqPrint','shGPPrint','printVerification'];
-  const printSel=PRINT_FNS.map(f=>'button[onclick^="'+f+'("]:not([data-nxp])').join(',');
-  function nxEnhance(){
-    document.querySelectorAll(printSel).forEach(b=>{
-      const oc=b.getAttribute('onclick')||'';if(/^printVerificationLog/.test(oc))return;
-      b.dataset.nxp='1';const label=(b.textContent||'').trim()||'Print',short=/^(pdf|print)$/i.test(label);
-      b.classList.add('nx-ib','nx-print');if(!short)b.classList.add('nx-wide');
-      b.setAttribute('aria-label',label);b.title=label;
-      b.innerHTML=PRINT+(short?'':'<span class="nx-lb">'+esc(label)+'</span>');
-      const m=/^rqPdf\('([^']+)'\)/.exec(oc);
-      if(m&&!b.parentNode.querySelector('.nx-view[data-rid="'+m[1]+'"]')){
-        const v=document.createElement('button');v.type='button';v.className='nx-ib nx-view';v.dataset.rid=m[1];v.setAttribute('aria-label','View details');v.title='View details';v.innerHTML=EYE;
-        b.parentNode.insertBefore(v,b);
-      }
+  const isDel=f=>/^(delete|remove)[A-Z]/.test(f)||/(^|[a-z0-9])(Del|Delete|Remove)(?![a-z])/.test(f);
+  const isEdit=(f,oc)=>(/^edit[A-Z]/.test(f)||/[a-z0-9]Edit(?![a-z])/.test(f))&&!/Save|Cancel|Close|Window/.test(f)&&!/\(\s*null\s*\)/.test(oc);
+  function nxIconize(b,cls,svg,fallback){
+    const label=(b.textContent||'').replace(/\s+/g,' ').trim(),only=!label||/^(edit|delete|del|remove|print|pdf|view|[×✕✖xX✎✏🗑️\s]+)$/i.test(label);
+    b.dataset.nxp='1';b.classList.add('nx-ib',cls);if(b.closest('td,th,.item-row,.verify-row,.nr-item'))b.classList.add('nx-sm');
+    const t=only?fallback:label;b.setAttribute('aria-label',t);b.title=t;if(!only)b.classList.add('nx-wide');
+    b.innerHTML=svg+(only?'':'<span class="nx-lb">'+esc(label)+'</span>');
+  }
+  function enhanceIn(root){
+    if(!root||root.nodeType!==1)return;
+    const list=[];if(root.matches&&root.matches('button[onclick]:not([data-nxp])'))list.push(root);
+    if(root.querySelectorAll)root.querySelectorAll('button[onclick]:not([data-nxp])').forEach(b=>list.push(b));
+    list.forEach(b=>{
+      const oc=b.getAttribute('onclick')||'',fn=(/^\s*([A-Za-z_$][\w$]*)\s*\(/.exec(oc)||[])[1]||'';
+      if(fn==='printVerificationLog')return;
+      if(PRINT_FNS.indexOf(fn)>=0){
+        nxIconize(b,'nx-print',PRINT,'Print');
+        const m=/^rqPdf\('([^']+)'\)/.exec(oc);
+        if(m&&!b.parentNode.querySelector('.nx-view[data-rid="'+m[1]+'"]')){
+          const v=document.createElement('button');v.type='button';v.className='nx-ib nx-view';v.dataset.rid=m[1];v.dataset.nxp='1';v.setAttribute('aria-label','View details');v.title='View details';v.innerHTML=EYE;
+          b.parentNode.insertBefore(v,b);}
+      }else if(fn==='rqCancelItem'){nxIconize(b,'nx-cancel',XCIRC,'Cancel item');}
+      else if(/\.remove\(\)/.test(oc)||isDel(fn)){nxIconize(b,'nx-del',TRASH,'Delete');}
+      else if(isEdit(fn,oc)){nxIconize(b,'nx-edit',EDIT,'Edit');}
     });
   }
   document.addEventListener('click',e=>{
@@ -9476,9 +9532,67 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   PRINT_FNS.concat(['shRepPdf']).forEach(n=>{const f=window[n];if(typeof f!=='function')return;
     window[n]=function(){const a=arguments,t=this;nxBusy();
       return new Promise(res=>requestAnimationFrame(()=>setTimeout(()=>{try{res(f.apply(t,a));}catch(x){console.error(x);res();}},50)));};});
-  let nxRaf=0;const nxQueue=()=>{if(nxRaf)return;nxRaf=requestAnimationFrame(()=>{nxRaf=0;nxEnhance();});};
-  ['rqList','trkList'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(nxQueue).observe(el,{childList:true,subtree:true});});
-  nxEnhance();
+  let nxRaf=0;const nxQ=[];
+  new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)nxQ.push(n);}));
+    if(!nxRaf)nxRaf=requestAnimationFrame(()=>{nxRaf=0;nxQ.splice(0).forEach(enhanceIn);});}).observe(document.body,{childList:true,subtree:true});
+  enhanceIn(document.body);
+
+  /* popups: same look for errors, confirmations and logout */
+  const DG={
+    error:'<svg class="nd-dgx" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 8l12 12M20 8L8 20" stroke="#dc2626" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+    danger:'<svg class="nd-dgw" viewBox="0 0 76 76" aria-hidden="true"><circle class="rg" cx="38" cy="38" r="31" fill="none" stroke="#dc2626" stroke-width="6"/><path d="M38 22v19" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="53" r="3.8" fill="#dc2626"/></svg>',
+    info:'<svg class="nd-dgw" viewBox="0 0 76 76" aria-hidden="true"><circle class="rg" cx="38" cy="38" r="31" fill="none" stroke="#0a64c8" stroke-width="6"/><path d="M38 22v19" stroke="#0a64c8" stroke-width="6" stroke-linecap="round"/><circle cx="38" cy="53" r="3.8" fill="#0a64c8"/></svg>'};
+  let dgOpen=null;
+  function nxDialog(o){
+    if(dgOpen)dgOpen(false);
+    return new Promise(res=>{
+      const k=o.kind,ov=document.createElement('div');ov.className='nd-dgo';
+      const icon=DG[k]?'<div class="nd-dgi nd-dgi-'+k+'">'+DG[k]+'</div>':'';
+      const btns=o.cancel?('<button type="button" class="nd-b '+(k==='logout'?'nd-b-blue':k==='danger'?'nd-b-red':'nd-b-blue')+'" data-dg="ok">'+esc(o.ok)+'</button><button type="button" class="nd-b '+(k==='logout'?'nd-b-out':'nd-b-ghost')+'" data-dg="no">'+esc(o.cancel)+'</button>')
+        :'<button type="button" class="nd-b nd-b-red" data-dg="ok">'+esc(o.ok)+'</button>';
+      ov.innerHTML='<div class="nd-dg nd-dg-'+k+'" role="alertdialog" aria-modal="true" aria-labelledby="ndDgT" aria-describedby="ndDgM">'+(o.cancel&&k!=='logout'?'<button type="button" class="nd-dg-x" data-dg="no" aria-label="Close">×</button>':'')
+        +icon+(o.title?'<h3 class="nd-dgt" id="ndDgT">'+esc(o.title)+'</h3>':'')+'<p class="nd-dgm" id="ndDgM">'+esc(o.msg)+'</p><div class="nd-dga">'+btns+'</div></div>';
+      const prev=document.activeElement;document.body.appendChild(ov);
+      const done=v=>{if(dgOpen!==done)return;dgOpen=null;ov.classList.add('out');document.removeEventListener('keydown',kd,true);setTimeout(()=>{ov.remove();try{prev&&prev.focus&&prev.focus();}catch(e){}},140);res(v);};
+      const kd=e=>{if(e.key==='Escape'){e.preventDefault();done(false);}else if(e.key==='Enter'){e.preventDefault();done(true);}else if(e.key==='Tab'){const bs=ov.querySelectorAll('.nd-b');if(!bs.length)return;const f=bs[0],l=bs[bs.length-1];if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus();}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus();}}};
+      dgOpen=done;document.addEventListener('keydown',kd,true);
+      ov.addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if(b)done(b.dataset.dg==='ok');else if(e.target===ov&&o.cancel)done(false);});
+      const f=ov.querySelector('[data-dg=ok]');if(f)f.focus({preventScroll:true});
+    });
+  }
+  const plain=m=>{const d=document.createElement('div');d.innerHTML=String(m==null?'':m);return (d.textContent||'').trim();};
+  let lastErr={m:'',t:0};
+  const _toast=window.showToast;
+  window.showToast=function(message,type){
+    if(type!=='error')return _toast?_toast.apply(this,arguments):undefined;
+    const m=plain(message)||'There was an error processing your request.';
+    if(m===lastErr.m&&Date.now()-lastErr.t<4000)return;lastErr={m,t:Date.now()};
+    nxDialog({kind:'error',title:'Error',msg:m,ok:'OK'});
+  };
+  const confirmKind=m=>/log\s?out|sign\s?out/i.test(m)?'logout':/delete|remove|erase|clear|reject|cancel/i.test(m)?'danger':'info';
+  function confirmDialog(msg){
+    const m=plain(msg),k=confirmKind(m);
+    if(k==='logout')return nxDialog({kind:'logout',title:'Logout Confirmation',msg:'Are you sure you want to log out?',ok:'Confirm',cancel:'Cancel'});
+    return nxDialog({kind:k,msg:m,ok:k==='danger'?"Yes, I'm sure":'Yes, continue',cancel:'No, cancel'});
+  }
+  // the app uses the browser's plain confirm() in 17 places; show our popup instead, then let the original action run once the user agrees
+  const _confirm=window.confirm.bind(window),cs={armed:false,yes:false,el:null,msg:null,t:0,q:false};
+  window.confirm=function(msg){
+    if(cs.yes)return true;
+    if(cs.armed){cs.msg=msg;queueConfirm();return false;}
+    return _confirm(msg);
+  };
+  document.addEventListener('click',e=>{
+    if(cs.replay)return;                                   // our own replayed click after the user agreed
+    cs.yes=false;                                          // any new user click ends the "already confirmed" window
+    const t=e.target.closest&&e.target.closest('button,a,[onclick]');if(!t)return;
+    cs.armed=true;cs.el=t;cs.msg=null;clearTimeout(cs.t);cs.t=setTimeout(()=>{cs.armed=false;},900);
+  },true);
+  function queueConfirm(){
+    if(cs.q)return;cs.q=true;
+    setTimeout(async()=>{cs.q=false;const el=cs.el,msg=cs.msg;cs.armed=false;const ok=await confirmDialog(msg);
+      if(ok&&el){cs.yes=true;cs.replay=true;try{el.click();}catch(x){console.error(x);}cs.replay=false;setTimeout(()=>{cs.yes=false;},1500);}},0);
+  }
   // smooth removal of an item row (the legacy inline handler removes it instantly, so take over)
   document.addEventListener('click',e=>{
     const b=e.target.closest&&e.target.closest('button[onclick*=".remove()"]');if(!b)return;
