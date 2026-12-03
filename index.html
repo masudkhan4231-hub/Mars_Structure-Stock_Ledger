@@ -1362,6 +1362,55 @@ input,select,textarea{font-size:16px!important}
 @media (max-width:480px){.nd-dg{padding:24px 18px 18px}.nd-dga .nd-b{flex:1 1 40%}}
 @media (prefers-reduced-motion:reduce){.nd-dg,.nd-dgo,.nd-dgx,.nd-dgx path,.nd-dgw .rg,.nd-dgw path,.nd-dgw circle{animation:none!important;stroke-dashoffset:0!important}}
 
+/* ===== Accounts & Finance: section buttons, sub-section chips, History timeline, amounts, attachments ===== */
+#acSec{display:flex!important;flex-wrap:nowrap!important;gap:6px;padding:5px;margin-bottom:10px!important;background:#f1f6fc;border:1px solid #e1eaf6;border-radius:16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#acSec::-webkit-scrollbar,#acSub::-webkit-scrollbar{display:none}
+#acSec>button.btn{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px!important;border:0!important;border-radius:12px!important;font-size:13.5px;font-weight:700;white-space:nowrap;box-shadow:none;will-change:transform;transition:background .18s,color .18s,box-shadow .2s,transform .15s}
+#acSec>button.btn-secondary{background:transparent!important;color:#4a5a78!important}
+#acSec>button.btn-secondary:hover{background:#fff!important;color:#0a64c8!important;box-shadow:0 2px 8px rgba(24,90,190,.12)!important}
+#acSec>button.btn-primary{background:linear-gradient(135deg,#12a0f0,#0a64c8)!important;color:#fff!important;box-shadow:0 6px 14px rgba(10,100,200,.3)!important}
+#acSec>button.btn:active,#acSub>button.btn:active{transform:scale(.96)}
+#acSub{display:flex!important;flex-wrap:nowrap!important;gap:8px;padding:2px 2px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#acSub>button.btn{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px!important;border:1px solid #d5e0ef!important;border-radius:99px!important;background:#fff!important;color:#26324f!important;font-size:12.5px!important;font-weight:700;white-space:nowrap;box-shadow:none!important;will-change:transform;transition:background .18s,color .18s,border-color .18s,box-shadow .2s,transform .15s}
+#acSub>button.btn:hover{border-color:#9fcdf7!important;color:#0a64c8!important;background:#f5faff!important}
+#acSub>button.btn-primary{background:#eaf4ff!important;color:#0a64c8!important;border-color:#8cc6f7!important;box-shadow:0 0 0 3px rgba(18,160,240,.16)!important}
+#acSec .nx-ai,#acSub .nx-ai{flex:none}
+#acSub .nx-ai{width:16px;height:16px}
+/* bill cards */
+#accSection .rounded-xl.border-line{border-radius:16px!important;box-shadow:0 1px 2px rgba(11,27,58,.05),0 6px 18px rgba(24,90,190,.06);transition:box-shadow .2s ease}
+.nx-amt-n{font-size:11.5px;color:#6b7a90;margin-top:6px}
+.nx-amt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.nx-amt>div{border:1px solid #e1eaf6;border-radius:12px;padding:8px 10px;background:#fff;min-width:0}
+.nx-amt span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7a90}
+.nx-amt b{display:block;margin-top:2px;font-size:14px;color:#111c3d;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nx-amt .a-t{background:#f3f9ff;border-color:#d4e6fb}
+.nx-amt .a-p{background:#f3fbf6;border-color:#cfeedd}.nx-amt .a-p b{color:#15803d}
+.nx-amt .a-d.due{background:#fff5f5;border-color:#ffd3d3}.nx-amt .a-d.due b{color:#b91c1c}
+.nx-amt .a-d:not(.due) b{color:#15803d}
+/* attachments */
+.nx-att{display:flex;align-items:center;gap:7px;margin-top:12px!important;font-size:12.5px!important;color:#26324f}
+.nx-att .nx-ai{color:#0a64c8;flex:none}
+#accSection div:has(>input[type=file]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;margin-top:8px!important;padding:10px;border:1.5px dashed #b9cde6;border-radius:14px;background:#f8fbff}
+#accSection input[type=file]{grid-column:1/-1;width:100%!important;max-width:none!important;min-height:0;padding:8px!important;font-size:12.5px;background:#fff}
+#accSection input[type=file]::file-selector-button{margin-right:10px;padding:8px 14px;border:0;border-radius:9px;background:#eaf4ff;color:#0a64c8;font:inherit;font-weight:700;cursor:pointer;transition:background .15s}
+#accSection input[type=file]::file-selector-button:hover{background:#dbecff}
+#accSection div:has(>input[type=file])>select{min-width:0;width:100%!important}
+#accSection div:has(>input[type=file])>button{min-height:44px;padding:0 20px;border-radius:12px;font-weight:800}
+/* History timeline (same look as the requisition tracking timeline) */
+.nx-hist{margin-top:14px;padding:14px 14px 12px;border:1px solid #e1eaf6;border-radius:14px;background:#fbfdff}
+.nx-hist-h{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#4a5a78}
+.nx-hist-h .nx-ai{color:#0a64c8}
+.nx-hist-h em{font-style:normal;padding:1px 8px;border-radius:99px;background:#eaf4ff;color:#0a64c8;font-size:11px}
+.nx-hist .nr-dot{width:24px;height:24px}
+.nx-hist .nr-line{min-height:20px}
+.nx-hist .nr-sb{padding-bottom:12px}
+.nx-hist .nr-st:last-child .nr-sb{padding-bottom:0}
+.nx-hist .nr-sn{font-size:13px}
+.nx-hist .nr-sr{font-size:12.5px;color:#475569;overflow-wrap:anywhere}
+.nx-hist .nr-last .nr-dot{box-shadow:0 0 0 5px rgba(22,163,74,.16)}
+.nx-hist .nr-rej.nr-last .nr-dot{box-shadow:0 0 0 5px rgba(220,38,38,.16)}
+@media (max-width:700px){.nx-amt{grid-template-columns:1fr 1fr 1fr;gap:6px}.nx-amt>div{padding:7px 8px}.nx-amt b{font-size:12.5px}#acSec>button.btn{padding:0 14px!important}}
+
 </style>
 </head>
 <body>
@@ -9602,6 +9651,58 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     requestAnimationFrame(()=>{row.style.opacity='0';row.style.transform='translateX(18px) scale(.98)';row.style.height='0';row.style.marginTop='0';row.style.marginBottom='0';row.style.paddingTop='0';row.style.paddingBottom='0';});
     setTimeout(()=>row.remove(),260);
   },true);
+
+  /* ---------- Accounts & Finance page: tidy section buttons, History timeline, amount boxes, attachments ---------- */
+  const AI=d=>'<svg class="nx-ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+  const FILE='<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/>';
+  const ACI={
+    'overview':AI('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    'bills & payments':AI('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    'new bill / expense':AI(FILE+'<path d="M12 12v6M9 15h6"/>'),
+    'all bills':AI('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+    'pay several bills':AI('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+    'contracts':AI(FILE+'<path d="M9 13h6M9 17h4"/>'),
+    'recurring':AI('<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/>'),
+    'vouchers & cash':AI('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M16 14h2"/>'),
+    'vouchers':AI('<path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3a2 2 0 000-4z"/><path d="M13 5v14" stroke-dasharray="2 3"/>'),
+    'receipts':AI('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/>'),
+    'cheques':AI('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h6M16 9h2"/>'),
+    'petty cash':AI('<circle cx="9" cy="9" r="6"/><path d="M15.5 9.6A6 6 0 1112.4 20M9 7v4"/>'),
+    'bank reconciliation':AI('<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>'),
+    'payroll':AI('<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>'),
+    'employees':AI('<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>'),
+    'salary sheet':AI('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/>'),
+    'reports':AI('<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>')};
+  const CLIP='<svg class="nx-ai" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6L15 8.5"/></svg>';
+  const CLOCK='<svg class="nx-ai" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function acHistory(d){
+    const rows=Array.from(d.children).filter(x=>x.tagName==='DIV').map(x=>x.textContent.trim()).filter(Boolean);if(!rows.length)return;
+    const ev=rows.map(t=>{const p=t.split(' · ');return{date:p[0]||'',by:p[1]||'',act:p.slice(2).join(' · ')};});
+    const w=document.createElement('div');w.className='nx-hist';w.dataset.nxh='1';
+    w.innerHTML='<div class="nx-hist-h">'+CLOCK+'<span>History</span><em>'+ev.length+'</em></div><div class="nr-tl">'+ev.map((e,i)=>{
+      const bad=/reject|cancel|declin|return/i.test(e.act),last=i===ev.length-1;
+      return '<div class="nr-st '+(bad?'nr-rej':'nr-done')+(last?' nr-last':'')+'"><div class="nr-dotw"><span class="nr-dot">'
+        +(bad?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>')
+        +'</span>'+(i<ev.length-1?'<i class="nr-line"></i>':'')+'</div><div class="nr-sb"><div class="nr-sn">'+esc(e.by||'—')+'</div><div class="nr-sr">'+esc(e.act)+'</div><div class="nr-sd">'+esc(e.date)+'</div></div></div>';}).join('')+'</div>';
+    d.replaceWith(w);
+  }
+  const AMT=/^(.*?)(Total|Net)\s+(Tk\s*-?[\d,]+(?:\.\d+)?)\s*·\s*Paid\s+(Tk\s*-?[\d,]+(?:\.\d+)?)\s*·\s*Due\s+(Tk\s*-?[\d,]+(?:\.\d+)?)\s*$/;
+  function acAmounts(div){
+    const m=AMT.exec((div.textContent||'').replace(/\s+/g,' ').trim());if(!m)return;
+    const due=parseFloat(m[5].replace(/[^\d.\-]/g,''))||0;
+    div.dataset.nxa='1';div.className='nx-amt-w';
+    div.innerHTML=(m[1].trim()?'<div class="nx-amt-n">'+esc(m[1].replace(/[=−-]\s*$/,'').trim())+'</div>':'')
+      +'<div class="nx-amt"><div class="a-t"><span>'+esc(m[2])+'</span><b>'+esc(m[3])+'</b></div><div class="a-p"><span>Paid</span><b>'+esc(m[4])+'</b></div><div class="a-d'+(due>0?' due':'')+'"><span>Due</span><b>'+esc(m[5])+'</b></div></div>';
+  }
+  function acEnhance(){
+    const sec=document.getElementById('accSection');if(!sec)return;
+    sec.querySelectorAll('#acSec>button:not([data-nxi]),#acSub>button:not([data-nxi])').forEach(b=>{b.dataset.nxi='1';const k=b.textContent.trim().toLowerCase().replace(/\s+/g,' ');if(ACI[k])b.insertAdjacentHTML('afterbegin',ACI[k]);});
+    sec.querySelectorAll('details').forEach(d=>{const s=d.querySelector(':scope>summary');if(s&&/^history$/i.test(s.textContent.trim()))acHistory(d);});
+    sec.querySelectorAll('.rounded-xl div.mt-1:not([data-nxa])').forEach(acAmounts);
+    sec.querySelectorAll('b:not([data-nxb])').forEach(b=>{if(b.textContent.trim()!=='Attachments')return;b.dataset.nxb='1';const p=b.parentElement;if(p){p.classList.add('nx-att');b.insertAdjacentHTML('beforebegin',CLIP);}});
+  }
+  (function(){const sec=document.getElementById('accSection');if(!sec)return;let r=0;
+    new MutationObserver(()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;acEnhance();});}).observe(sec,{childList:true,subtree:true});acEnhance();})();
 
   /* ---------- routing: old dashboard → Executive Dashboard ---------- */
   const _sp=window.showPage;
