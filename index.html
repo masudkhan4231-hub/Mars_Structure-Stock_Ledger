@@ -1411,6 +1411,56 @@ input,select,textarea{font-size:16px!important}
 .nx-hist .nr-rej.nr-last .nr-dot{box-shadow:0 0 0 5px rgba(220,38,38,.16)}
 @media (max-width:700px){.nx-amt{grid-template-columns:1fr 1fr 1fr;gap:6px}.nx-amt>div{padding:7px 8px}.nx-amt b{font-size:12.5px}#acSec>button.btn{padding:0 14px!important}}
 
+/* ===== one click = one save: locked state while a save is running ===== */
+button.nx-locked{pointer-events:none;opacity:.65;cursor:progress;position:relative}
+button.nx-locked::after{content:"";position:absolute;right:10px;top:50%;width:14px;height:14px;margin-top:-7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:nxspin .7s linear infinite}
+
+/* ===== Project Master dialog ===== */
+.pm-ov{z-index:230}
+.pm-dlg{max-width:780px;max-height:94vh}
+.pm-sub{margin-left:8px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700}
+.pm-tabs{display:flex;gap:4px;padding:8px 12px 0;background:#fff;border-bottom:1px solid #e1eaf6;overflow-x:auto;scrollbar-width:none}
+.pm-tabs::-webkit-scrollbar{display:none}
+.pm-tab{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border:0;background:transparent;color:#5b6b7f;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border-radius:10px 10px 0 0;transition:color .15s,background .15s}
+.pm-tab:hover{color:#0a64c8;background:#f3f9ff}
+.pm-tab.on{color:#0a64c8}
+.pm-tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#12a0f0,#0a64c8)}
+.pm-tab i{font-style:normal;min-width:18px;padding:1px 6px;border-radius:99px;background:#eaf4ff;color:#0a64c8;font-size:10.5px;font-weight:800;text-align:center}
+.pm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pm-f{min-width:0}.pm-f.full{grid-column:1/-1}
+.pm-f label{display:block;margin-bottom:5px;font-size:11.5px;font-weight:700;color:#4a5a78;letter-spacing:.02em}
+.pm-f .field{width:100%;min-height:44px}
+.pm-f textarea.field{min-height:64px;padding-top:10px;resize:vertical}
+.pm-f input[readonly]{background:#f1f6fc;color:#5b6b7f}
+.pm-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm-sum>div{padding:10px 12px;border:1px solid #d4e6fb;border-radius:12px;background:#f3f9ff}
+.pm-sum span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b7a90}
+.pm-sum b{display:block;margin-top:2px;font-size:16px;color:#111c3d;overflow-wrap:anywhere}
+.pm-agh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.pm-agh b{flex:1;min-width:0;font-size:14px;color:#111c3d}
+.pm-agh .nx-ib{margin:0}
+.pm-add{width:100%;min-height:46px;border:1.5px dashed #9fcdf7;border-radius:14px;background:#f5faff;color:#0a64c8;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .15s,transform .15s}
+.pm-add:hover{background:#eaf4ff}.pm-add:active{transform:scale(.98)}
+.pm-prog{margin-top:14px;padding:12px 14px;border:1px solid #e1eaf6;border-radius:12px;background:#fbfdff}
+.pm-pt{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#111c3d}
+.pm-pt span{font-weight:700;color:#15803d}.pm-pt span.late{color:#b91c1c}
+.pm-pb{height:10px;margin-top:8px;border-radius:99px;background:#edf2fa;overflow:hidden}
+.pm-pb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#12a0f0,#0a64c8);transition:width .4s ease}
+.pm-pb i.late{background:linear-gradient(90deg,#f87171,#dc2626)}
+.pm-ps{margin-top:6px;font-size:11.5px;color:#6b7a90}
+.nx-pj-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pm-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid #d5e0ef;font-size:11px;font-weight:700;color:#26324f}
+@media (max-width:700px){
+  .pm-ov{padding:0;align-items:flex-end}
+  .pm-dlg{max-width:none;max-height:96vh;border-radius:20px 20px 0 0}
+  .pm-grid{grid-template-columns:1fr}
+  .pm-sum b{font-size:14px}
+}
+/* dialogs: header, tabs and footer never shrink; body cards never squash each other */
+.nr-hd,.pm-tabs,.nr-ft{flex:none}
+.nr-bd{min-height:0}
+.nr-bd>*{flex-shrink:0}
+
 </style>
 </head>
 <body>
@@ -9568,8 +9618,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           b.parentNode.insertBefore(v,b);}
       }else if(fn==='rqCancelItem'){nxIconize(b,'nx-cancel',XCIRC,'Cancel item');}
       else if(/\.remove\(\)/.test(oc)||isDel(fn)){nxIconize(b,'nx-del',TRASH,'Delete');}
-      else if(isEdit(fn,oc)){nxIconize(b,'nx-edit',EDIT,'Edit');}
+      else if(isEdit(fn,oc)){nxIconize(b,'nx-edit',EDIT,'Edit');
+        if(fn==='adminEditProjectLocation'){b.style.display='none';}
+        if(fn==='adminEditProjectEngineer'){b.title='Open Project Master';b.setAttribute('aria-label','Open Project Master');}}
     });
+    if(typeof pmRows==='function')pmRows(root);
   }
   document.addEventListener('click',e=>{
     const v=e.target.closest&&e.target.closest('.nx-view[data-rid]');if(!v)return;e.preventDefault();e.stopPropagation();
@@ -9704,6 +9757,145 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   (function(){const sec=document.getElementById('accSection');if(!sec)return;let r=0;
     new MutationObserver(()=>{if(r)return;r=requestAnimationFrame(()=>{r=0;acEnhance();});}).observe(sec,{childList:true,subtree:true});acEnhance();})();
 
+  /* ---------- one click = one save: stop double-click / double-tap duplicates ---------- */
+  const GUARD_RE=/^(?:[a-z]{2,6})?(Submit|Save|Create|Pay|Send|Approve|Attach|Forward|Receive|Generate|Settle|Disburse|Record|Issue|Flow|Reject|Verify)(?:[A-Z0-9_].*)?$/;
+  const GUARD_EXTRA=['saveQuickAddMaterial','adminAddUnit','adminAddProject','adminAddMaterial','adminAddEngineer','acAddSub','acAddParty','acAddContract','acAddCat','acAddAcct','shRQAdd','shGAdd','shAddName'];
+  const GUARD_SKIP=/Print|Open|Draw|Render|Load|Show|Toggle|Pdf|PDF/;
+  const inflight=new Set();let gLast=null;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)gLast=b;},true);
+  function guardFn(name){
+    const f=window[name];if(typeof f!=='function'||f.__nxg)return;
+    const w=function(){
+      const key=name+'|'+Array.prototype.map.call(arguments,a=>(a&&typeof a==='object')?'':String(a)).join(',');
+      if(inflight.has(key))return;                                   // same action is already running: ignore the extra click
+      inflight.add(key);
+      const btn=(gLast&&(gLast.getAttribute('onclick')||'').indexOf(name+'(')>=0)?gLast:null;
+      if(btn){btn.classList.add('nx-locked');btn.setAttribute('aria-busy','true');}
+      let done=false;const release=(ms)=>setTimeout(()=>{if(done)return;done=true;inflight.delete(key);if(btn){btn.classList.remove('nx-locked');btn.removeAttribute('aria-busy');}},ms);
+      let r;try{r=f.apply(this,arguments);}catch(e){release(0);throw e;}
+      if(r&&typeof r.then==='function')return r.then(v=>{release(400);return v;},e=>{release(0);throw e;});
+      release(1800);return r;                                         // sync functions that save in the background: keep it locked a little
+    };
+    w.__nxg=1;window[name]=w;
+  }
+  function guardAll(){Object.keys(window).forEach(k=>{if((GUARD_RE.test(k)||GUARD_EXTRA.indexOf(k)>=0)&&!GUARD_SKIP.test(k))guardFn(k);});}
+  window.nxGuardAll=guardAll;guardAll();
+
+  /* ---------- Project Master: full project record — basic info, agreements start→end, timeline ---------- */
+  const PM_TYPES=['Residential Apartment','Commercial','Mixed Use','Industrial','Infrastructure','Renovation','Other'];
+  const PM_STATUS=['Planning','Running','On hold','Completed'];
+  const AG_TYPES=['Land Owner Agreement','Developer Agreement','Construction Contract','Work Order','Supplier / Vendor','Consultant','Sub-contractor','Other'];
+  const AG_STATUS=['Draft','Active','Completed','Terminated'];
+  const PMC={Planning:'blue',Running:'green',Completed:'green','On hold':'amber',Draft:'blue',Active:'green',Terminated:'red'};
+  let pm=null;
+  const pmClone=o=>JSON.parse(JSON.stringify(o||{}));
+  const pmDay=s=>s?new Date(s+'T00:00:00').getTime():0;
+  function pmSel(label,attr,val,opts,full){return '<div class="pm-f'+(full?' full':'')+'"><label>'+label+'</label><select class="field" '+attr+'>'+(val&&opts.indexOf(val)<0?'<option selected>'+esc(val)+'</option>':'')+(!val?'<option value="" selected>Select…</option>':'')+opts.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></div>';}
+  function pmInp(label,attr,val,type,o){o=o||{};return '<div class="pm-f'+(o.full?' full':'')+'"><label>'+label+'</label>'+(type==='textarea'?'<textarea class="field" rows="2" '+attr+' placeholder="'+esc(o.ph||'')+'">'+esc(val)+'</textarea>':'<input class="field" type="'+(type||'text')+'" '+attr+' value="'+esc(val)+'" placeholder="'+esc(o.ph||'')+'"'+(o.ro?' readonly':'')+(type==='number'?' inputmode="decimal" min="0" step="any"':'')+'>')+'</div>';}
+  function pmOpen(i,tab){
+    const p=projectDatabase[i];if(!p)return;pmClose();
+    pm={i,tab:tab||'basic',d:Object.assign({prjNo:p.prjNo,id:'',name:'',location:'',eng:'',client:'',clientPhone:'',projectType:'',status:'Running',notes:'',startDate:'',endDate:'',handoverDate:'',agreements:[]},pmClone(p))};
+    if(!Array.isArray(pm.d.agreements))pm.d.agreements=[];pm.orig=JSON.stringify(pm.d);
+    const ov=document.createElement('div');ov.id='pmOv';ov.className='nr-ov pm-ov';
+    ov.innerHTML='<div class="nr-dlg pm-dlg" role="dialog" aria-modal="true" aria-label="Project Master"><div class="nr-hd"><h3>Project Master <span class="pm-sub">'+esc(p.prjNo)+'</span></h3><button type="button" class="nr-x" aria-label="Close">×</button></div><div class="pm-tabs" id="pmTabs" role="tablist"></div><div class="nr-bd" id="pmBody"></div>'
+      +'<div class="nr-ft"><span class="rf-hint">Saved to every device when you press Save.</span><button type="button" class="ng-btn ng-ghost" data-pm="close">Cancel</button><button type="button" class="rf-submit" data-pm="save">Save project</button></div></div>';
+    document.body.appendChild(ov);document.documentElement.classList.add('nr-lock');
+    ov.addEventListener('click',pmClick);ov.addEventListener('input',pmInput);ov.addEventListener('change',pmInput);pmRender();
+  }
+  function pmClose(){const o=document.getElementById('pmOv');if(o)o.remove();pm=null;if(!document.getElementById('nrOv')&&!document.getElementById('rfOv'))document.documentElement.classList.remove('nr-lock');}
+  async function pmTryClose(){if(!pm)return;if(JSON.stringify(pm.d)!==pm.orig){const ok=await nxDialog({kind:'danger',msg:'Discard your changes to this project?',ok:'Yes, discard',cancel:'No, keep editing'});if(!ok)return;}pmClose();}
+  function pmSummary(){const el=document.getElementById('pmSum');if(!el||!pm)return;const ag=pm.d.agreements;
+    el.innerHTML='<div><span>Agreements</span><b>'+ag.length+'</b></div><div><span>Active</span><b>'+ag.filter(a=>a.status==='Active').length+'</b></div><div><span>Total value</span><b>'+money(ag.reduce((s,a)=>s+(+a.value||0),0))+'</b></div>';}
+  function pmRender(){
+    if(!pm)return;const d=pm.d,ag=d.agreements;
+    document.getElementById('pmTabs').innerHTML=[['basic','Basic info'],['agreements','Agreements',ag.length],['timeline','Timeline']].map(t=>'<button type="button" role="tab" class="pm-tab'+(pm.tab===t[0]?' on':'')+'" data-pmtab="'+t[0]+'">'+t[1]+(t[2]?'<i>'+t[2]+'</i>':'')+'</button>').join('');
+    const body=document.getElementById('pmBody');let h='';
+    if(pm.tab==='basic'){
+      h='<div class="nr-card"><div class="nr-ct">Project information</div><div class="pm-grid">'
+        +pmInp('Project No','data-pf="prjNo"',d.prjNo,'text',{ro:1})+pmInp('Project ID','data-pf="id"',d.id,'text',{ph:'e.g. ID: 05-501-006'})
+        +pmInp('Project name','data-pf="name"',d.name,'text',{full:1,ph:'e.g. Bayat Al Noor Residence'})
+        +pmInp('Location (area / address)','data-pf="location"',d.location,'text',{full:1})
+        +pmSel('Project type','data-pf="projectType"',d.projectType,PM_TYPES)+pmSel('Status','data-pf="status"',d.status,PM_STATUS)+'</div></div>'
+        +'<div class="nr-card"><div class="nr-ct">People</div><div class="pm-grid">'+pmInp('Site engineer','data-pf="eng"',d.eng,'text',{full:1,ph:'Leave blank if none is assigned yet'})
+        +pmInp('Client / owner','data-pf="client"',d.client,'text')+pmInp('Client phone','data-pf="clientPhone"',d.clientPhone,'tel')+'</div></div>'
+        +'<div class="nr-card"><div class="nr-ct">Notes</div><div class="pm-grid">'+pmInp('Remarks','data-pf="notes"',d.notes,'textarea',{full:1})+'</div></div>';
+    }else if(pm.tab==='agreements'){
+      h='<div class="pm-sum" id="pmSum"></div>'+(ag.length?ag.map((a,k)=>'<div class="nr-card pm-ag" id="pmAg'+k+'"><div class="pm-agh"><span class="nr-sl">'+(k+1)+'</span><b>'+esc(a.type||'Agreement')+'</b>'+(a.status?pill(a.status,PMC[a.status]||'blue'):'')
+        +'<button type="button" class="nx-ib nx-del nx-sm" data-pm="delag" data-k="'+k+'" aria-label="Remove agreement" title="Remove agreement">'+TRASH+'</button></div><div class="pm-grid">'
+        +pmSel('Agreement type','data-ag="'+k+'" data-af="type"',a.type,AG_TYPES)+pmSel('Status','data-ag="'+k+'" data-af="status"',a.status,AG_STATUS)
+        +pmInp('Agreement No','data-ag="'+k+'" data-af="no"',a.no,'text')+pmInp('Agreement date','data-ag="'+k+'" data-af="date"',a.date,'date')
+        +pmInp('Party (with whom)','data-ag="'+k+'" data-af="party"',a.party,'text',{full:1,ph:'Land owner / client / contractor / supplier name'})
+        +pmInp('Contract value (Tk)','data-ag="'+k+'" data-af="value"',a.value,'number')+pmInp('Valid till / completion','data-ag="'+k+'" data-af="validTill"',a.validTill,'date')
+        +pmInp('Payment terms / notes','data-ag="'+k+'" data-af="terms"',a.terms,'textarea',{full:1})+pmInp('Document link (optional)','data-ag="'+k+'" data-af="link"',a.link,'url',{full:1,ph:'https://…'})+'</div></div>').join(''):'<div class="nr-card"><div class="nd-empty">No agreements yet. Add the land owner, developer, contractor, work order and supplier agreements for this project.</div></div>')
+        +'<button type="button" class="pm-add" data-pm="addag">＋ Add agreement</button>';
+    }else{
+      const s=pmDay(d.startDate),e=pmDay(d.endDate),today=new Date().setHours(0,0,0,0);let prog='';
+      if(s&&e&&e>s){const total=(e-s)/864e5,done=Math.max(0,Math.min(total,(today-s)/864e5)),pct=Math.round(done/total*100),left=Math.ceil((e-today)/864e5),late=left<0&&d.status!=='Completed';
+        prog='<div class="pm-prog"><div class="pm-pt"><b>'+pct+'% of the time used</b><span class="'+(late?'late':'')+'">'+(left>=0?left+' days left':Math.abs(left)+' days overdue')+'</span></div><div class="pm-pb"><i style="width:'+pct+'%" class="'+(late?'late':'')+'"></i></div><div class="pm-ps">Day '+Math.floor(done)+' of '+Math.round(total)+'</div></div>';}
+      const ev=[];if(d.startDate)ev.push({rank:0,t:'Project start',date:d.startDate,sub:'',st:pmDay(d.startDate)<=today?'done':'pend'});
+      ag.filter(a=>a.date).slice().sort((x,y)=>x.date<y.date?-1:1).forEach(a=>ev.push({rank:0,t:(a.type||'Agreement')+(a.no?' · '+a.no:''),date:a.date,sub:[a.party,a.value!==''&&a.value!=null?money(a.value):''].filter(Boolean).join(' · '),st:a.status==='Terminated'?'rej':(a.status==='Completed'||pmDay(a.date)<=today)?'done':'pend'}));
+      if(d.endDate)ev.push({rank:1,t:'Expected completion',date:d.endDate,sub:'',st:d.status==='Completed'?'done':'pend'});
+      if(d.handoverDate)ev.push({rank:2,t:'Handover',date:d.handoverDate,sub:'',st:pmDay(d.handoverDate)<=today?'done':'pend'});
+      ev.sort((x,y)=>x.rank-y.rank||(x.date<y.date?-1:x.date>y.date?1:0));
+      let cur=false;ev.forEach(x=>{if(x.st==='pend'&&!cur){x.st='cur';cur=true;}});
+      h='<div class="nr-card"><div class="nr-ct">Schedule</div><div class="pm-grid">'+pmInp('Project start date','data-pf="startDate"',d.startDate,'date')+pmInp('Expected completion','data-pf="endDate"',d.endDate,'date')+pmInp('Actual handover date','data-pf="handoverDate"',d.handoverDate,'date',{full:1})+'</div>'+prog+'</div>'
+        +'<div class="nr-card"><div class="nr-ct">Project journey <em>'+ev.length+'</em></div>'+(ev.length?'<div class="nr-tl">'+ev.map((x,i)=>'<div class="nr-st nr-'+x.st+'"><div class="nr-dotw"><span class="nr-dot">'+(x.st==='done'?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':x.st==='rej'?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'')+'</span>'+(i<ev.length-1?'<i class="nr-line"></i>':'')+'</div><div class="nr-sb"><div class="nr-sn">'+esc(x.t)+'</div>'+(x.sub?'<div class="nr-sr">'+esc(x.sub)+'</div>':'')+'<div class="nr-sd">'+fmtD(pmDay(x.date))+'</div></div></div>').join('')+'</div>':'<div class="nd-empty">Set the start date and add agreements to see the project journey from start to finish.</div>')+'</div>';
+    }
+    body.innerHTML=h;if(pm.tab==='agreements')pmSummary();
+  }
+  function pmInput(e){
+    const t=e.target;if(!pm||!t||!t.dataset)return;
+    if(t.dataset.pf){pm.d[t.dataset.pf]=t.value;return;}
+    if(t.dataset.af!=null){const a=pm.d.agreements[+t.dataset.ag];if(!a)return;a[t.dataset.af]=t.value;
+      if(t.dataset.af==='value'||t.dataset.af==='status')pmSummary();
+      if((t.dataset.af==='type'||t.dataset.af==='status')&&e.type==='change'){const h=document.querySelector('#pmAg'+t.dataset.ag+' .pm-agh');if(h){h.querySelector('b').textContent=a.type||'Agreement';const pl=h.querySelector('.nd-pill');if(pl){pl.className='nd-pill nd-p-'+(PMC[a.status]||'blue');pl.textContent=a.status;}}}}
+  }
+  async function pmClick(e){
+    if(!pm)return;
+    const tab=e.target.closest('[data-pmtab]');if(tab){pm.tab=tab.dataset.pmtab;pmRender();document.getElementById('pmBody').scrollTop=0;return;}
+    if(e.target.closest('.nr-x')||e.target.closest('[data-pm=close]')){pmTryClose();return;}
+    const b=e.target.closest('[data-pm]');if(!b)return;const a=b.dataset.pm;
+    if(a==='addag'){pm.d.agreements.push({id:'ag'+Date.now()+Math.random().toString(36).slice(2,6),type:'Construction Contract',status:'Active',no:'',date:'',party:'',value:'',validTill:'',terms:'',link:''});pmRender();
+      const last=document.getElementById('pmAg'+(pm.d.agreements.length-1));if(last)last.scrollIntoView({behavior:'smooth',block:'start'});}
+    else if(a==='delag'){const k=+b.dataset.k;const ok=await nxDialog({kind:'danger',msg:'Remove this agreement?',ok:"Yes, I'm sure",cancel:'No, cancel'});if(ok&&pm){pm.d.agreements.splice(k,1);pmRender();}}
+    else if(a==='save')pmSave();
+  }
+  async function pmSave(){
+    if(!pm||pm.saving)return;const d=pm.d;
+    if(!String(d.id||'').trim()){pm.tab='basic';pmRender();showToast('Project ID is required.','error');return;}
+    if(d.startDate&&d.endDate&&d.endDate<d.startDate){pm.tab='timeline';pmRender();showToast('Completion date cannot be before the start date.','error');return;}
+    const bad=d.agreements.findIndex(a=>a.date&&a.validTill&&a.validTill<a.date);
+    if(bad>=0){pm.tab='agreements';pmRender();showToast('Agreement '+(bad+1)+': the valid-till date is before the agreement date.','error');return;}
+    const p=projectDatabase[pm.i];if(!p||p.prjNo!==d.prjNo){showToast('The project list changed. Close this window and open the project again.','error');return;}
+    pm.saving=true;const btn=document.querySelector('#pmOv [data-pm=save]');if(btn)btn.disabled=true;
+    ['id','name','location','eng','client','clientPhone','projectType','status','notes','startDate','endDate','handoverDate'].forEach(k=>{p[k]=String(d[k]==null?'':d[k]).trim();});
+    p.agreements=d.agreements.map(a=>({id:a.id||('ag'+Date.now()+Math.random().toString(36).slice(2,6)),type:String(a.type||''),no:String(a.no||'').trim(),date:a.date||'',party:String(a.party||'').trim(),
+      value:(a.value===''||a.value==null)?'':(+a.value||0),validTill:a.validTill||'',status:a.status||'Active',terms:String(a.terms||'').trim(),link:String(a.link||'').trim()}));
+    saveProjectDatabase(projectDatabase);
+    try{refreshProjectDropdowns(Number((document.getElementById('selectProject')||{}).value)||0);onProjectSelect();}catch(x){}
+    try{logActivity('Project Master Updated',p.prjNo+(p.eng?' / '+p.eng:'')+' · '+p.agreements.length+' agreement(s)');}catch(x){}
+    nlOpen(RING+'<div class="nl-t">Project saved</div><div class="nl-s">'+esc(p.prjNo)+' · '+p.agreements.length+' agreement'+(p.agreements.length===1?'':'s')+'</div>');
+    await rfWait(950);nlClose();pmClose();
+    try{renderAdminSettingsModal('projects');}catch(x){}
+  }
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pm&&!document.querySelector('.nd-dgo'))pmTryClose();});
+  window.adminEditProjectEngineer=function(i){pmOpen(i,'basic');};
+  window.adminEditProjectLocation=function(i){pmOpen(i,'basic');};
+  const _addPrj=window.adminAddProject;
+  if(typeof _addPrj==='function')window.adminAddProject=function(){const n0=projectDatabase.length,r=_addPrj.apply(this,arguments);if(projectDatabase.length>n0){const ix=projectDatabase.length-1;setTimeout(()=>pmOpen(ix,'agreements'),350);}return r;};
+  guardAll();
+  // project rows in Admin Settings: show status, agreements count/value and dates under each project
+  function pmRows(root){
+    if(!root||!root.querySelectorAll)return;
+    const rows=[];if(root.id&&/^prjRow\d+$/.test(root.id))rows.push(root);root.querySelectorAll('[id^="prjRow"]:not([data-nxpm])').forEach(r=>{if(/^prjRow\d+$/.test(r.id))rows.push(r);});
+    rows.forEach(r=>{if(r.dataset.nxpm)return;r.dataset.nxpm='1';const p=projectDatabase[parseInt(r.id.slice(6),10)];if(!p)return;
+      const ag=Array.isArray(p.agreements)?p.agreements:[],val=ag.reduce((s,a)=>s+(+a.value||0),0),chips=[];
+      if(p.status)chips.push(pill(p.status,PMC[p.status]||'blue'));
+      chips.push('<span class="pm-chip">'+ag.length+' agreement'+(ag.length===1?'':'s')+'</span>');if(val)chips.push('<span class="pm-chip">'+money(val)+'</span>');
+      if(p.startDate||p.endDate)chips.push('<span class="pm-chip">'+(p.startDate?fmtD(pmDay(p.startDate)):'…')+' → '+(p.endDate?fmtD(pmDay(p.endDate)):'…')+'</span>');
+      const m=document.createElement('div');m.className='nx-pj-meta';m.innerHTML=chips.join('');r.appendChild(m);});
+  }
+
   /* ---------- routing: old dashboard → Executive Dashboard ---------- */
   const _sp=window.showPage;
   window.showPage=function(p){
@@ -9731,6 +9923,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const cp=window.currentPage;syncFab();
     let ready=false;try{ready=!!(window.currentAccessRole||isAdmin);}catch(e){ready=!!window.currentAccessRole;}
     if(cp==='dashboard'&&ready){showPage('nxdash-exec');return;}
+    guardAll();
     if(GP[cp]&&!document.hidden)grender(cp);
     if(cp==='requisition'&&!document.hidden&&!rfEl('rfOv'))rfDraftBar();
     if(PAGES[cp]&&!document.hidden)render(cp);
