@@ -1461,6 +1461,113 @@ button.nx-locked::after{content:"";position:absolute;right:10px;top:50%;width:14
 .nr-bd{min-height:0}
 .nr-bd>*{flex-shrink:0}
 
+/* ===== MARS popups ===== */
+/* dialog cards (password / alert / text prompt) */
+.md-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
+.md-overlay.show{opacity:1}
+.md-card{position:relative;width:100%;max-width:340px;background:#fff;border-radius:14px;padding:30px 24px 0;text-align:center;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3);transform:translateY(14px) scale(.96);transition:transform .22s cubic-bezier(.2,.9,.3,1.2);font-family:inherit}
+.md-overlay.show .md-card{transform:none}
+.md-icon{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;border:2.5px solid var(--c);display:flex;align-items:center;justify-content:center;color:var(--c)}
+.md-icon svg{width:26px;height:26px}
+.md-title{margin:0;font-size:20px;font-weight:700;color:var(--c)}
+.md-line{width:34px;height:2px;border-radius:2px;background:#d6deeb;margin:10px auto 12px}
+.md-msg{margin:0 0 18px;font-size:14.5px;line-height:1.5;color:#64748b;white-space:pre-line;overflow-wrap:anywhere}
+.md-field{position:relative;margin:0 0 18px}
+.md-field input{width:100%;box-sizing:border-box;padding:12px 44px 12px 14px;font-size:16px;border:1.5px solid #cbd5e1;border-radius:10px;outline:none;background:#f8fafc;color:#0f172a;transition:border-color .15s,box-shadow .15s}
+.md-field input:focus{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.md-field.err input{border-color:#dc2626;animation:md-shake .3s}
+.md-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:#94a3b8;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.md-eye svg{width:20px;height:20px}
+.md-btns{display:flex;gap:10px;justify-content:center;position:relative;z-index:1;margin-bottom:26px}
+.md-btn{flex:1;max-width:150px;padding:11px 16px;border:0;border-radius:8px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;color:#fff;background:var(--c);transition:transform .15s,filter .2s}
+.md-btn.ghost{background:#eef2f7;color:#475569}
+.md-btn:hover{filter:brightness(1.06)}
+.md-btn:active{transform:scale(.97)}
+.md-btn:focus-visible,.md-eye:focus-visible{outline:3px solid color-mix(in srgb,var(--c) 40%,transparent);outline-offset:2px}
+.md-wave{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none}
+.md-wave svg{width:100%;height:100%;display:block}
+@keyframes md-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* success popup */
+.ms-ov{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:70px 24px 24px;background:rgba(24,34,66,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
+.ms-ov.show{opacity:1}
+.ms-card{--lime:#7fcb2b;--lime-soft:#b9e47c;position:relative;width:100%;max-width:340px;background:#fff;border-radius:14px;box-shadow:0 16px 44px rgba(30,40,60,.28);padding:68px 26px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit}
+.ms-ov.show .ms-card{animation:mspop .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes mspop{from{transform:translateY(18px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+.ms-badge{position:absolute;left:50%;top:-50px;width:100px;height:100px;margin-left:-50px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 5px var(--lime-soft),0 8px 20px rgba(100,170,30,.4);display:flex;align-items:center;justify-content:center;animation:msbadge .5s cubic-bezier(.2,1.5,.4,1) .15s both;will-change:transform,opacity}
+@keyframes msbadge{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.ms-badge::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--lime);opacity:0;animation:msping 1.4s ease-out .9s 1;will-change:transform,opacity}
+@keyframes msping{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.55);opacity:0}}
+.ms-badge svg{width:56px;height:56px;display:block;overflow:visible}
+.ms-tick{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:44;stroke-dashoffset:44;animation:msdraw .45s ease-out .6s forwards}
+@keyframes msdraw{to{stroke-dashoffset:0}}
+.ms-dot{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;opacity:0;animation:msburst .8s ease-out .95s forwards;will-change:transform,opacity}
+.ms-dot:nth-child(2){background:#7fcb2b;--x:-82px;--y:-30px}
+.ms-dot:nth-child(3){background:#f5b82e;--x:80px;--y:-36px;width:6px;height:6px}
+.ms-dot:nth-child(4){background:#1e8ff0;--x:-72px;--y:44px;width:6px;height:6px}
+.ms-dot:nth-child(5){background:#e0488a;--x:76px;--y:40px}
+@keyframes msburst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+.ms-title{margin:0;font-size:28px;font-weight:600;letter-spacing:.01em;color:#4f5563;animation:msrise .5s ease-out .8s both}
+.ms-sub{margin:12px 0 0;font-size:15px;line-height:1.5;color:#6b7280;overflow-wrap:anywhere;animation:msrise .5s ease-out .95s both}
+.ms-ok{margin-top:28px;width:100%;height:48px;border:0;border-radius:8px;cursor:pointer;background:var(--lime);color:#fff;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.03em;box-shadow:0 6px 14px rgba(100,170,30,.35);animation:msrise .5s ease-out 1.1s both;transition:transform .15s,filter .2s}
+.ms-ok:hover{filter:brightness(1.05)}.ms-ok:active{transform:scale(.98)}
+@keyframes msrise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+/* admin login popup */
+.ma-ov{position:fixed;inset:0;z-index:99995;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(24,34,66,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .2s}
+.ma-ov.show{opacity:1}
+.ma-card{position:relative;overflow:hidden;width:100%;max-width:340px;background:#fff;border-radius:30px;box-shadow:0 18px 50px rgba(30,50,110,.28),0 0 0 1px rgba(255,255,255,.35) inset;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit}
+.ma-ov.show .ma-card{animation:mapop .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes mapop{from{transform:translateY(18px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.ma-hero{position:relative;width:100%;height:132px;overflow:hidden;background:linear-gradient(135deg,#e6f4fe 0%,#c2e5fc 50%,#8fd0fa 100%)}
+.ma-hero i{position:absolute;border-radius:50%;background:#fff;opacity:.45}
+.ma-hero i:nth-child(1){width:150px;height:150px;left:-40px;top:-60px}
+.ma-hero i:nth-child(2){width:110px;height:110px;right:-30px;top:-20px;opacity:.3}
+.ma-hero i:nth-child(3){width:14px;height:14px;left:58px;top:78px;opacity:.85}
+.ma-hero i:nth-child(4){width:9px;height:9px;right:70px;top:30px;opacity:.85}
+.ma-hero i:nth-child(5){width:6px;height:6px;right:104px;top:92px;opacity:.85}
+.ma-curve{position:absolute;left:0;bottom:-1px;width:100%;height:34px;display:block}
+.ma-curve path{fill:#fff}
+.ma-badge{position:relative;z-index:2;margin-top:-52px;width:92px;height:92px;border-radius:28px;background:#fff;box-shadow:0 10px 26px rgba(30,60,140,.28),0 0 0 6px #fff;display:flex;align-items:center;justify-content:center}
+.ma-badge::before,.ma-badge::after{content:"";position:absolute;inset:0;border-radius:28px;border:2px solid #1e8ff0;opacity:0;animation:maping 2.4s ease-out 3}
+.ma-badge::after{animation-delay:1.2s}
+@keyframes maping{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+.ma-badge svg{width:50px;height:50px;display:block}
+.ma-body{position:relative;width:100%;padding:20px 24px 26px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.ma-msg{margin:0;font-size:18px;font-weight:600;line-height:1.55;max-width:262px;color:#2a3350;overflow-wrap:anywhere}
+.ma-msg b{font-weight:800;color:#1f74d6}
+.ma-msg span{display:block;margin-top:2px;font-size:14px;color:#5b6684;font-weight:500}
+.ma-ok{position:relative;overflow:hidden;z-index:1;width:100%;height:50px;border:0;border-radius:16px;cursor:pointer;background:#1e8ff0;color:#fff;font-size:16px;font-weight:700;letter-spacing:.04em;box-shadow:0 10px 22px rgba(30,143,240,.38);font-family:inherit;transition:transform .15s,filter .2s}
+.ma-ok:hover{filter:brightness(1.05)}.ma-ok:active{transform:scale(.97)}
+.ma-wave{position:absolute;left:0;bottom:0;width:100%;height:38px;pointer-events:none}
+
+/* top-right toast */
+.mt-toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;left:auto;width:min(420px,calc(100vw - 28px));z-index:99980;display:flex;align-items:center;gap:16px;padding:20px 14px 22px 18px;background:#fff;color:#111;border:1px solid #eceff3;border-radius:20px;box-shadow:0 14px 34px rgba(17,24,39,.14),0 2px 6px rgba(17,24,39,.05);overflow:hidden;cursor:pointer;transform:translateX(30px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,1,.3,1),opacity .3s;will-change:transform,opacity;font-family:inherit}
+.mt-toast.show{transform:none;opacity:1;pointer-events:auto}
+.mt-icon{flex:none;width:50px;height:50px;border-radius:15px;background:#a9d43a;display:flex;align-items:center;justify-content:center}
+.mt-icon svg{width:28px;height:28px;display:block;overflow:visible}
+.mt-arc{fill:none;stroke:#111;stroke-width:26;stroke-dasharray:670 740;stroke-dashoffset:670}
+.mt-tick{fill:#111;transform-origin:300px 280px;transform:scale(.3);opacity:0}
+.mt-toast.show .mt-arc{animation:mtdraw .5s ease-out .25s forwards}
+.mt-toast.show .mt-tick{animation:mtpop .3s cubic-bezier(.2,1.4,.4,1) .6s forwards}
+@keyframes mtdraw{to{stroke-dashoffset:0}}
+@keyframes mtpop{to{transform:scale(1);opacity:1}}
+.mt-txt{flex:1;min-width:0}
+.mt-title{font-size:16px;font-weight:700;letter-spacing:-.005em;line-height:1.3;overflow-wrap:anywhere}
+.mt-sub{margin-top:5px;font-size:14px;color:#6b7280;line-height:1.4;overflow-wrap:anywhere}
+.mt-sub b{color:#111;font-weight:600}
+.mt-close{flex:none;align-self:flex-start;margin:-6px -2px 0 0;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#6b7280;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mt-close:active{background:#eceff3}.mt-close svg{width:15px;height:15px}
+.mt-bar{position:absolute;left:0;right:0;bottom:0;height:3px}
+.mt-bar i{display:block;height:100%;background:#a9d43a;transform-origin:left;transform:scaleX(1)}
+.mt-toast.show .mt-bar i{animation:mtcount 4s linear forwards}
+@keyframes mtcount{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.md-overlay,.md-card,.ms-ov,.ma-ov,.mt-toast{transition:none}.md-field.err input,.ms-card,.ms-badge,.ms-badge::before,.ms-tick,.ms-dot,.ms-title,.ms-sub,.ms-ok,.ma-card,.ma-badge::before,.ma-badge::after,.mt-toast.show .mt-arc,.mt-toast.show .mt-tick,.mt-toast.show .mt-bar i{animation-duration:.01s!important;animation-delay:0s!important}}
+.ms-ok:focus,.ma-ok:focus,.md-btn:focus{outline:none}
+.ms-ok:focus-visible{box-shadow:0 0 0 3px rgba(127,203,43,.45),0 6px 14px rgba(100,170,30,.35)}
+.ma-ok:focus-visible{box-shadow:0 0 0 3px rgba(30,143,240,.4),0 10px 22px rgba(30,143,240,.38)}
+.md-btn:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+
 </style>
 </head>
 <body>
@@ -8566,6 +8673,109 @@ function init(){const s=$('accSection');if(!s)return;s.innerHTML=tpl();acKind();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<script id="mars-popups-js">
+/* ===== MARS popups: dialog cards (password / alert), Success popup, Admin Login popup, top-right toast ===== */
+(function(){
+  if(window.__mars_md)return;window.__mars_md=true;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICONS={
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>',
+    eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.9C3.7 8.6 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+  };
+  const THEME={blue:{c:'#1e88e5',w:['#eaf1fb','#dde8f6','#cfdcf0']},red:{c:'#dc2626',w:['#f8eceb','#f1dedc','#e9d0cd']}};
+  const wave=t=>'<div class="md-wave"><svg viewBox="0 0 340 46" preserveAspectRatio="none"><path d="M0 22C50 4 90 4 140 20S250 36 340 12V46H0Z" fill="'+t.w[0]+'"/><path d="M0 30C60 14 110 18 170 30S280 42 340 24V46H0Z" fill="'+t.w[1]+'"/><path d="M0 38C70 30 120 32 180 38S290 46 340 34V46H0Z" fill="'+t.w[2]+'"/></svg></div>';
+
+  function open(o){
+    return new Promise(resolve=>{
+      const t=THEME[o.theme||'blue'],pw=(o.inputType||'password')==='password';
+      const ov=document.createElement('div');ov.className='md-overlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+      ov.innerHTML='<div class="md-card" style="--c:'+t.c+'"><div class="md-icon">'+ICONS[o.icon]+'</div><h3 class="md-title"></h3><div class="md-line"></div><p class="md-msg"></p>'
+        +(o.input?'<div class="md-field"><input type="'+(o.inputType||'password')+'" '+(o.inputMode?'inputmode="'+o.inputMode+'" ':'')+'autocomplete="'+(pw?'current-password':'off')+'" placeholder="'+esc(o.input)+'">'+(pw?'<button type="button" class="md-eye" aria-label="Show password">'+ICONS.eye+'</button>':'')+'</div>':'')
+        +'<div class="md-btns">'+o.buttons.map((b,i)=>'<button class="md-btn '+(b.ghost?'ghost':'')+'" data-i="'+i+'">'+esc(b.label)+'</button>').join('')+'</div>'+wave(t)+'</div>';
+      ov.querySelector('.md-title').textContent=o.title;ov.querySelector('.md-msg').textContent=o.message;
+      document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));
+      const inp=ov.querySelector('input'),field=ov.querySelector('.md-field');if(inp&&o.def!=null)inp.value=o.def;
+      let done=false;
+      const close=v=>{if(done)return;done=true;ov.classList.remove('show');setTimeout(()=>ov.remove(),200);document.removeEventListener('keydown',key,true);resolve(v);};
+      const act=i=>{const b=o.buttons[i];
+        if(b.value==='input'){if(!inp.value&&!o.allowEmpty){field.classList.remove('err');void field.offsetWidth;field.classList.add('err');inp.focus();return;}close(inp.value);}
+        else close(b.value);};
+      const key=e=>{
+        if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const g=o.buttons.findIndex(b=>b.ghost);act(g<0?0:g);}
+        else if(e.key==='Enter'&&!(e.target&&e.target.classList&&e.target.classList.contains('md-btn')&&e.target.classList.contains('ghost'))){e.preventDefault();e.stopPropagation();act(o.buttons.findIndex(b=>!b.ghost));}};
+      document.addEventListener('keydown',key,true);
+      ov.querySelectorAll('.md-btn').forEach(b=>b.onclick=()=>act(+b.dataset.i));
+      const eye=ov.querySelector('.md-eye');
+      if(eye)eye.onclick=()=>{const s=inp.type==='password';inp.type=s?'text':'password';eye.innerHTML=s?ICONS.eyeOff:ICONS.eye;inp.focus();};
+      setTimeout(()=>{const f=inp||ov.querySelector('.md-btn:not(.ghost)');if(f){f.focus();if(inp&&o.def)inp.select();}},60);
+    });
+  }
+  /* password prompt: returns the password, or null if cancelled */
+  window.marsPasswordPrompt=(o={})=>open({theme:'blue',icon:'lock',title:o.title||'Confirm it\u2019s you',message:o.message||'Enter your current admin password to continue.',input:o.placeholder||'Admin password',inputType:'password',
+    buttons:[{label:'Cancel',ghost:true,value:null},{label:o.ok||'Confirm',value:'input'}]});
+  /* plain text prompt (replaces prompt() everywhere else): returns the text, or null if cancelled */
+  window.marsTextPrompt=(o={})=>open({theme:'blue',icon:'edit',title:o.title||'Please enter',message:o.message||'',input:o.placeholder||'Type here',inputType:'text',inputMode:o.inputMode||'',def:o.def,allowEmpty:true,
+    buttons:[{label:'Cancel',ghost:true,value:null},{label:o.ok||'OK',value:'input'}]});
+  /* alert card: theme 'red' (error, default) or 'blue' (info / done) */
+  window.marsAlert=(o={})=>open({theme:o.theme||'red',icon:o.icon||((o.theme==='blue')?'check':'cross'),title:o.title||'Login required',message:o.message||'Please log in with your admin email first.',buttons:[{label:o.ok||'OK',value:true}]});
+
+  /* success popup (lime badge, drawn tick, confetti) — resolves when OK is pressed */
+  window.marsSuccess=function(o={}){
+    return new Promise(res=>{
+      const ov=document.createElement('div');ov.className='ms-ov';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');
+      ov.innerHTML='<div class="ms-card"><div class="ms-badge"><svg viewBox="0 0 52 52" aria-hidden="true"><path class="ms-tick" d="M10 27l11 11 21-23"/></svg><span class="ms-dot"></span><span class="ms-dot"></span><span class="ms-dot"></span><span class="ms-dot"></span></div>'
+        +'<h1 class="ms-title"></h1><p class="ms-sub"></p><button class="ms-ok" type="button">OK</button></div>';
+      ov.querySelector('.ms-title').textContent=o.title||'Success';ov.querySelector('.ms-sub').textContent=o.message||'Your data was saved!';
+      document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));
+      let done=false;const close=()=>{if(done)return;done=true;ov.classList.remove('show');setTimeout(()=>ov.remove(),220);document.removeEventListener('keydown',key,true);res(true);};
+      const key=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close();}};
+      document.addEventListener('keydown',key,true);ov.querySelector('.ms-ok').onclick=close;
+      window.marsToastHide&&window.marsToastHide();
+      setTimeout(()=>ov.querySelector('.ms-ok').focus({preventScroll:true}),400);
+    });
+  };
+
+  /* Admin login popup (blue hero) — "log in as Admin first" */
+  window.marsAdminPopup=function(o={}){
+    return new Promise(res=>{
+      const ov=document.createElement('div');ov.className='ma-ov';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');
+      const std=!o.message||/log\s?in as admin|admin email/i.test(o.message);
+      ov.innerHTML='<div class="ma-card"><div class="ma-hero"><i></i><i></i><i></i><i></i><i></i><svg class="ma-curve" viewBox="0 0 340 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V18C60 -4 120 -4 170 10S290 30 340 8V34Z"/></svg></div>'
+        +'<div class="ma-badge"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4caf50" d="M45 16.2l-5 2.75-5 4.75L35 40h7c1.657 0 3-1.343 3-3V16.2z"/><path fill="#1e88e5" d="M3 16.2l3.614 1.71L13 23.7V40H6c-1.657 0-3-1.343-3-3V16.2z"/><polygon fill="#e53935" points="35,11.2 24,19.45 13,11.2 12,17 13,23.7 24,31.95 35,23.7 36,17"/><path fill="#c62828" d="M3 12.298V16.2l10 7.5V11.2L9.876 8.859C9.132 8.301 8.228 8 7.298 8h0C4.924 8 3 9.924 3 12.298z"/><path fill="#fbc02d" d="M45 12.298V16.2l-10 7.5V11.2l3.124-2.341C38.868 8.301 39.772 8 40.702 8h0C43.076 8 45 9.924 45 12.298z"/></svg></div>'
+        +'<div class="ma-body"><p class="ma-msg"></p><button class="ma-ok" type="button">OK</button></div>'
+        +'<svg class="ma-wave" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14C30 0 60 0 100 12S170 24 200 8V40H0Z" fill="#1e8ff0" fill-opacity=".06"/><path d="M0 22C40 8 70 14 110 22S170 30 200 18V40H0Z" fill="#1e8ff0" fill-opacity=".09"/><path d="M0 30C40 24 80 26 120 30S170 36 200 28V40H0Z" fill="#1e8ff0" fill-opacity=".13"/></svg></div>';
+      const msg=ov.querySelector('.ma-msg');
+      if(std)msg.innerHTML='Please log in as <b>Admin</b> <span>(with your admin email) first.</span>';else msg.textContent=o.message;
+      document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('show'));
+      let done=false;const close=()=>{if(done)return;done=true;ov.classList.remove('show');setTimeout(()=>ov.remove(),220);document.removeEventListener('keydown',key,true);res(true);};
+      const key=e=>{if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();e.stopPropagation();close();}};
+      document.addEventListener('keydown',key,true);ov.querySelector('.ma-ok').onclick=close;
+      setTimeout(()=>ov.querySelector('.ma-ok').focus({preventScroll:true}),300);
+    });
+  };
+
+  /* top-right toast (lime tile with drawn tick, progress bar). Used for "access granted" and for every success message */
+  let tEl=null,tTimer=0;
+  function toastEl(){
+    if(tEl)return tEl;tEl=document.createElement('div');tEl.className='mt-toast';tEl.setAttribute('role','status');tEl.setAttribute('aria-live','polite');
+    tEl.innerHTML='<div class="mt-icon"><svg viewBox="160 160 285 270" aria-hidden="true"><circle class="mt-arc" cx="296" cy="296" r="117" transform="rotate(-19 296 296)"/><polygon class="mt-tick" points="220,296 246,271 283,305 407,185 434,211 283,355"/></svg></div>'
+      +'<div class="mt-txt"><div class="mt-title"></div><div class="mt-sub"></div></div><button class="mt-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="mt-bar"><i></i></div>';
+    document.body.appendChild(tEl);tEl.addEventListener('click',()=>window.marsToastHide());return tEl;
+  }
+  window.marsToastHide=function(){clearTimeout(tTimer);if(tEl)tEl.classList.remove('show');};
+  window.marsToast=function(title,subHtml,ms){
+    const el=toastEl();el.querySelector('.mt-title').textContent=title;const s=el.querySelector('.mt-sub');s.innerHTML=subHtml||'';s.style.display=subHtml?'':'none';
+    clearTimeout(tTimer);el.classList.remove('show');void el.offsetWidth;el.classList.add('show');tTimer=setTimeout(window.marsToastHide,ms||4000);
+  };
+  window.marsAccessToast=function(role,name,project){window.marsToast((role||'User')+' access granted','<b>'+esc(name||'')+'</b>'+(project?' · '+esc(project):''),4500);};
+})();
+
+</script>
 <script id="nx-nav-js">
 /* ===== MARS ERP enterprise navigation controller (navigation only) ===== */
 (function(){
@@ -8875,6 +9085,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(w){nu.appendChild(circle(w,42));const t=document.createElement('span');t.className='nx-user-t';
         const a=document.createElement('b');a.textContent=w.name;const r=document.createElement('small');r.textContent=w.role;t.append(a,r);nu.appendChild(t);}}
     closeMenu();
+    if(w&&typeof window.marsAccessToast==='function'){
+      const k='mars_access_toast_'+w.kind+'_'+w.name;let seen=false;try{seen=!!sessionStorage.getItem(k);if(!seen)sessionStorage.setItem(k,'1');}catch(e){}
+      if(!seen){const al=window.currentEngineerAllowedProjects,site=w.kind==='eng'&&/site/i.test(w.role||'');
+        const proj=w.kind==='admin'?'All projects':(site&&al&&al.length?(al.length===1?al[0]:al.length+' projects'):'All projects');
+        setTimeout(()=>window.marsAccessToast(w.kind==='admin'?'Admin':w.role,w.name,proj),600);}
+    }
   }
   window.nxAvatarRefresh=renderAvatar;
   setInterval(renderAvatar,1000);
@@ -9472,8 +9688,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const now=(rfEl('rqRows')||{}).firstElementChild;ok=!!first&&now!==first;      // the original code clears the form only when the save succeeded
     const left=900-(Date.now()-t0);if(left>0)await rfWait(left);                     // never flash: keep the loader visible long enough to read
     if(ok){
-      nlOpen(RING+'<div class="nl-t">Requisition sent to DPM</div><div class="nl-s">Approval flow: DPM → Executive Director → Procurement</div>');
-      rfClearDraft();rfDraftBar();await rfWait(1300);nlClose();close();
+      nlClose();rfClearDraft();rfDraftBar();close();
+      await marsSuccess({title:'Success',message:'Requisition sent to DPM! Next: DPM → Executive Director → Procurement.'});
       if(window.currentPage==='requisition'){const l=rfEl('rqList');if(l)l.scrollIntoView({behavior:'smooth',block:'start'});}
     }else{
       nlClose();delete ov.dataset.busy;ov.querySelectorAll('button').forEach(b=>b.disabled=false);
@@ -9623,6 +9839,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(fn==='adminEditProjectEngineer'){b.title='Open Project Master';b.setAttribute('aria-label','Open Project Master');}}
     });
     if(typeof pmRows==='function')pmRows(root);
+    if(root.querySelector){const pwm=root.id==='pwMsg'?root:root.querySelector('#pwMsg:not([data-nxw])');if(pwm&&!pwm.dataset.nxw)hookPw(pwm);}
+  }
+  function hookPw(el){
+    el.dataset.nxw='1';let last='',at=0;
+    new MutationObserver(()=>{
+      const t=(el.textContent||'').trim();if(!t||(t===last&&Date.now()-at<900))return;last=t;at=Date.now();
+      const ok=/(21,\s?128,\s?61)|#15803d/i.test(el.getAttribute('style')||'')||/(21,\s?128,\s?61)/.test(getComputedStyle(el).color);
+      if(ok){marsSuccess({title:'Success',message:'Your password was updated!'});}
+      else{const bad=/wrong-password|invalid-credential|invalid-login|incorrect|password is invalid|auth\/.*(password|credential)/i.test(t);
+        marsAlert({theme:'red',title:bad?'Incorrect password':'Error',message:bad?'The current password you entered is incorrect.':t});}
+    }).observe(el,{childList:true,characterData:true,subtree:true});
   }
   document.addEventListener('click',e=>{
     const v=e.target.closest&&e.target.closest('.nx-view[data-rid]');if(!v)return;e.preventDefault();e.stopPropagation();
@@ -9664,12 +9891,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   const plain=m=>{const d=document.createElement('div');d.innerHTML=String(m==null?'':m);return (d.textContent||'').trim();};
   let lastErr={m:'',t:0};
-  const _toast=window.showToast;
-  window.showToast=function(message,type){
-    if(type!=='error')return _toast?_toast.apply(this,arguments):undefined;
-    const m=plain(message)||'There was an error processing your request.';
+  const ADMIN_RE=/log\s?in as admin|admin email|admin login|admin only|only admin|admin access/i;
+  const ERR_RE=/could not|couldn.?t|failed|error|incorrect|invalid|unable|wrong|denied|not allowed|cannot|can.?t|must be|at least|required|does not match|do not match|please (select|add|enter|allow|log|fill|choose|check|pick)/i;
+  const OK_RE=/success|saved|updated|created|completed|\bdone\b|generated|\bsent\b|restored|copied|granted/i;
+  const alertTitle=m=>/log\s?in/i.test(m)?'Login required':/please|must|required|at least|select|add at least|do not match|does not match/i.test(m)&&!/failed|could not|error/i.test(m)?'Please check':'Error';
+  function showError(m){
     if(m===lastErr.m&&Date.now()-lastErr.t<4000)return;lastErr={m,t:Date.now()};
-    nxDialog({kind:'error',title:'Error',msg:m,ok:'OK'});
+    if(ADMIN_RE.test(m))marsAdminPopup({message:m});else marsAlert({theme:'red',title:alertTitle(m),message:m});
+  }
+  window.alert=function(msg){
+    const m=plain(msg)||'Done.';
+    if(ADMIN_RE.test(m)||ERR_RE.test(m))return showError(m);
+    if(/nothing|no .* (found|yet|recorded)/i.test(m))return marsAlert({theme:'blue',icon:'info',title:'Nothing here yet',message:m});
+    if(OK_RE.test(m))return marsSuccess({title:'Success',message:m});
+    return marsAlert({theme:'blue',icon:'info',title:'Notice',message:m});
+  };
+  window.showToast=function(message,type){
+    const m=plain(message)||(type==='error'?'There was an error processing your request.':'Done.');
+    if(type==='error')return showError(m);
+    marsToast(m);
   };
   const confirmKind=m=>/log\s?out|sign\s?out/i.test(m)?'logout':/delete|remove|erase|clear|reject|cancel/i.test(m)?'danger':'info';
   function confirmDialog(msg){
@@ -9677,23 +9917,34 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(k==='logout')return nxDialog({kind:'logout',title:'Logout Confirmation',msg:'Are you sure you want to log out?',ok:'Confirm',cancel:'Cancel'});
     return nxDialog({kind:k,msg:m,ok:k==='danger'?"Yes, I'm sure":'Yes, continue',cancel:'No, cancel'});
   }
-  // the app uses the browser's plain confirm() in 17 places; show our popup instead, then let the original action run once the user agrees
-  const _confirm=window.confirm.bind(window),cs={armed:false,yes:false,el:null,msg:null,t:0,q:false};
-  window.confirm=function(msg){
-    if(cs.yes)return true;
-    if(cs.armed){cs.msg=msg;queueConfirm();return false;}
-    return _confirm(msg);
-  };
+  // the app uses the browser's plain confirm() / prompt() in ~30 places: show MARS popups instead, then re-run the original action with the answers
+  const _confirm=window.confirm.bind(window),_prompt=window.prompt.bind(window);
+  const ix={armed:false,replay:false,ans:[],pos:0,el:null,pend:null,q:false,t:0};
+  function ixTake(kind,msg,def){
+    if(ix.replay&&ix.pos<ix.ans.length)return {v:ix.ans[ix.pos++]};
+    if(ix.replay||ix.armed){ix.pend={kind,msg,def};ixQueue();return {v:kind==='confirm'?false:null};}
+    return null;
+  }
+  window.confirm=function(msg){const r=ixTake('confirm',msg);return r?r.v:_confirm(msg);};
+  window.prompt=function(msg,def){const r=ixTake('prompt',msg,def);return r?r.v:_prompt(msg,def);};
   document.addEventListener('click',e=>{
-    if(cs.replay)return;                                   // our own replayed click after the user agreed
-    cs.yes=false;                                          // any new user click ends the "already confirmed" window
+    if(ix.replay)return;
+    ix.ans=[];ix.pos=0;ix.pend=null;
     const t=e.target.closest&&e.target.closest('button,a,[onclick]');if(!t)return;
-    cs.armed=true;cs.el=t;cs.msg=null;clearTimeout(cs.t);cs.t=setTimeout(()=>{cs.armed=false;},900);
+    ix.armed=true;ix.el=t;clearTimeout(ix.t);ix.t=setTimeout(()=>{ix.armed=false;},900);
   },true);
-  function queueConfirm(){
-    if(cs.q)return;cs.q=true;
-    setTimeout(async()=>{cs.q=false;const el=cs.el,msg=cs.msg;cs.armed=false;const ok=await confirmDialog(msg);
-      if(ok&&el){cs.yes=true;cs.replay=true;try{el.click();}catch(x){console.error(x);}cs.replay=false;setTimeout(()=>{cs.yes=false;},1500);}},0);
+  function promptDialog(msg,def){
+    const m=plain(msg).replace(/[:\s]+$/,'');
+    if(/password/i.test(m))return marsPasswordPrompt({title:/new/i.test(m)?'New password':'Confirm it\u2019s you',message:m,placeholder:/new/i.test(m)?'New password':'Admin password',ok:'Confirm'});
+    return marsTextPrompt({title:/\bpin\b/i.test(m)?'Set PIN':/reason|why/i.test(m)?'Reason':'Please enter',message:m,def:def,inputMode:/\b(pin|quantity|budget|amount)\b/i.test(m)?'decimal':'',placeholder:/reason|why/i.test(m)?'Type the reason':'Type here'});
+  }
+  function ixQueue(){
+    if(ix.q)return;ix.q=true;
+    setTimeout(async()=>{ix.q=false;const p=ix.pend,el=ix.el;ix.pend=null;ix.armed=false;if(!p)return;
+      const v=p.kind==='confirm'?await confirmDialog(p.msg):await promptDialog(p.msg,p.def);
+      if(p.kind==='confirm'?!v:v===null)return;                    // user said no / cancelled
+      ix.ans.push(v);ix.pos=0;ix.replay=true;try{el&&el.click();}catch(x){console.error(x);}ix.replay=false;
+      setTimeout(()=>{ix.ans=[];ix.pos=0;},1500);},0);
   }
   // smooth removal of an item row (the legacy inline handler removes it instantly, so take over)
   document.addEventListener('click',e=>{
@@ -9874,9 +10125,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     saveProjectDatabase(projectDatabase);
     try{refreshProjectDropdowns(Number((document.getElementById('selectProject')||{}).value)||0);onProjectSelect();}catch(x){}
     try{logActivity('Project Master Updated',p.prjNo+(p.eng?' / '+p.eng:'')+' · '+p.agreements.length+' agreement(s)');}catch(x){}
-    nlOpen(RING+'<div class="nl-t">Project saved</div><div class="nl-s">'+esc(p.prjNo)+' · '+p.agreements.length+' agreement'+(p.agreements.length===1?'':'s')+'</div>');
-    await rfWait(950);nlClose();pmClose();
+    pmClose();
     try{renderAdminSettingsModal('projects');}catch(x){}
+    marsSuccess({title:'Success',message:'Project '+p.prjNo+' was saved!'+(p.agreements.length?' ('+p.agreements.length+' agreement'+(p.agreements.length===1?'':'s')+')':'')});
   }
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pm&&!document.querySelector('.nd-dgo'))pmTryClose();});
   window.adminEditProjectEngineer=function(i){pmOpen(i,'basic');};
