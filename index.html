@@ -1569,6 +1569,29 @@ button.nx-locked::after{content:"";position:absolute;right:10px;top:50%;width:14
 .md-btn:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
 
 </style>
+
+<style id="mars-4color-redesign">
+/* MARS 4-color redesign: blue / purple / green / pink (additive, remove this block to revert) */
+:root{--m-blue:#1e8ff0;--m-purple:#7a5af0;--m-green:#1fa971;--m-pink:#e0488a;--m-ink:#2a3350;--m-muted:#5b6684;--m-line:#e4ebf5;--m-field:#f7faff;--m-rule:#d6deeb;--m-bg:#dcedfb}
+#sidebar{background:#fff;border-radius:0 16px 16px 0;box-shadow:10px 0 36px rgba(40,60,120,.12);color:var(--m-ink)}
+#sidebar .nx-search,#sidebar input[type=search]{background:var(--m-field);border:1.5px solid var(--m-line);border-radius:12px}
+#sidebar .nx-search:focus-within{border-color:var(--m-blue)}
+#sidebar .nav-item{--c:var(--m-blue);min-height:56px;gap:12px;padding:7px 10px;border:1.5px solid transparent;border-radius:12px;color:var(--m-ink);font-weight:600;font-size:15px}
+#sidebar .nav-item:nth-of-type(4n+2){--c:var(--m-purple)}
+#sidebar .nav-item:nth-of-type(4n+3){--c:var(--m-green)}
+#sidebar .nav-item:nth-of-type(4n+4){--c:var(--m-pink)}
+#sidebar .nav-item svg.vic{flex:none;box-sizing:border-box;width:40px;height:40px;padding:9px;border:2.5px solid var(--c);border-radius:50%;color:var(--c);transition:background .2s,color .2s}
+#sidebar .nav-item:hover{background:var(--m-field);color:var(--m-ink)}
+#sidebar .nav-item.active{background:color-mix(in srgb,var(--c) 9%,transparent);border-color:color-mix(in srgb,var(--c) 32%,transparent);box-shadow:none;color:color-mix(in srgb,var(--c) 72%,var(--m-ink));font-weight:700}
+#sidebar .nav-item.active svg.vic{background:var(--c);color:#fff}
+#sidebar .nav-item.active::after{color:var(--c)}
+#sidebar .nav-item:focus-visible{outline:2px solid var(--m-blue);outline-offset:2px}
+/* settings icon: blue ring; logout/exit: red */
+#sidebar [data-page="settings"] svg.vic,#sidebar [data-page="usersettings"] svg.vic{--c:var(--m-blue)}
+#sidebar .nav-item[onclick*="ogout"],#sidebar [id*="ogout"].nav-item,#sidebar .nav-item.logout{--c:#e5171a;color:#e5171a}
+#sidebar .nav-item[onclick*="ogout"]:hover{background:#fff1f1}
+@media (prefers-reduced-motion:reduce){#sidebar *{transition:none!important}}
+</style>
 </head>
 <body>
 <div id="appOpenSplash" style="position:fixed;inset:0;z-index:200000;background:#ffffff;">
