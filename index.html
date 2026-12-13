@@ -5613,7 +5613,7 @@ async function deleteEntryFromFirebase(firebaseId){
     const roleOpts=sel=>'<option value="">Select department / role</option>'+Object.keys(ROLES).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(ROLES[k])}</option>`).join('');
     const html=apps.filter(a=>a.status!=='rejected'&&a.status!=='deleted').map(a=>{
       const photo=a.photo||a.nidPhoto||'',prj=(a.projects&&a.projects.length)?a.projects:(a.prjNo?[a.prjNo]:[]);
-      return `<div class="rounded-xl border border-line bg-white p-3 text-sm"><div style="display:flex;gap:10px"><img src="${photo}" style="width:64px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f1f5f9"><div style="flex:1"><b>${esc(a.name)}</b>${a.role?' &middot; '+esc(ROLES[a.role]||a.role):''}<div class="text-xs text-muted">${esc(a.email||'')} &middot; ${esc(a.mobile||'')}<br>${esc(a.village||'')}${a.village?', ':''}${esc(a.upazila||'')}${a.upazila?', ':''}${esc(a.district||'')}${a.dept?'<br>Applied for: '+esc(ROLES[a.dept]||a.dept):''}${prj.length?'<br>Projects: '+esc(prj.join(', ')):''}</div><div class="mt-1">${a.status==='pending'?marsPill('pending','Pending'):marsPill('approved','Approved'+(a.assignedId?' &middot; ID '+esc(a.assignedId):''))+(a.assignedId?'':' <button class="btn btn-secondary" style="padding:2px 8px" onclick="idGenerate(\''+a.id+'\')">Generate ID</button>')} <span class="text-xs text-muted">${new Date(a.createdAt).toLocaleString()}</span></div></div></div>${a.status==='pending'?`<div class="mt-2"><select id="idRole_${a.id}" class="field">${roleOpts(a.dept)}</select><div class="text-xs font-extrabold text-navy mt-2">Projects (tick one or more)</div><div class="grid grid-cols-2 gap-1 mt-1">${projectDatabase.map(p=>`<label class="text-xs"><input type="checkbox" class="idPrj_${a.id}" value="${esc(p.prjNo)}"> ${esc(p.prjNo)}</label>`).join('')}</div></div><div class="mt-2 flex gap-2"><button class="btn btn-primary" onclick="idDecide('${a.id}',true)">Approve &amp; create ID</button><button class="btn btn-secondary" onclick="idDecide('${a.id}',false)">Reject</button></div>`:''}</div>`;}).join('')||'<div class="text-xs text-muted">No applications yet.</div>';
+      return `<div class="rounded-xl border border-line bg-white p-3 text-sm mx-app"><div class="mx-app-top"><img class="mx-app-img" src="${photo}" alt=""><div class="mx-app-main"><div class="mx-app-name">${esc(a.name)}</div>${a.role?'<span class="mx-chip">'+esc(ROLES[a.role]||a.role)+'</span>':''}<div class="mx-app-sub">${esc(a.email||'')}</div><div class="mx-app-sub">${esc(a.mobile||'')}</div></div></div><div class="mx-app-st">${a.status==='pending'?marsPill('pending','Pending'):marsPill('approved','Approved'+(a.assignedId?' &middot; ID '+esc(a.assignedId):''))+(a.assignedId?'':' <button class="btn btn-secondary" style="padding:2px 8px" onclick="idGenerate(\''+a.id+'\')">Generate ID</button>')} <span class="text-xs text-muted">${new Date(a.createdAt).toLocaleString()}</span></div><details class="mx-app-det"><summary>${a.status==='pending'?'View &amp; Approve':'View'}</summary><div class="mx-app-info"><div><span>Address</span><b>${esc([a.village,a.upazila,a.district].filter(Boolean).join(', ')||'-')}</b></div><div><span>Applied for</span><b>${esc(a.dept?(ROLES[a.dept]||a.dept):'-')}</b></div>${prj.length?'<div><span>Projects</span><div>'+prj.map(x=>'<i class="mx-pchip">'+esc(x)+'</i>').join('')+'</div></div>':''}</div>${a.status==='pending'?`<div class="mt-2"><select id="idRole_${a.id}" class="field">${roleOpts(a.dept)}</select><div class="text-xs font-extrabold text-navy mt-2">Projects (tick one or more)</div><div class="grid grid-cols-2 gap-1 mt-1">${projectDatabase.map(p=>`<label class="text-xs"><input type="checkbox" class="idPrj_${a.id}" value="${esc(p.prjNo)}"> ${esc(p.prjNo)}</label>`).join('')}</div></div><div class="mt-2 flex gap-2"><button class="btn btn-primary" onclick="idDecide('${a.id}',true)">Approve &amp; create ID</button><button class="btn btn-secondary" onclick="idDecide('${a.id}',false)">Reject</button></div>`:''}</details></div>`;}).join('')||'<div class="text-xs text-muted">No applications yet.</div>';
     window._appsHtml=html;const bx=document.getElementById('adminAppsBox');if(bx)bx.innerHTML=html;
     const b2=document.getElementById('idBadge2');if(b2){b2.textContent=pend;b2.classList.toggle('hidden',!pend);}
   }
@@ -10505,6 +10505,39 @@ div[style*="z-index:999999"] .card.p-5>.text-xs.text-muted.mb-3 b{display:block;
 .ps-ch[data-v="Mail app"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='18' rx='4' fill='%231f74d6'/%3E%3Cpath d='M6 11l10 7.5L26 11' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 #psOk{background:#1f74d6;color:#fff;border-radius:8px;min-height:46px}
 #psX{background:#eef3fb;color:#26324f;border:1px solid #d9e3f2;border-radius:8px;min-height:46px}
+}
+</style>
+<style id="mars-apps">
+/* ===== Admin Panel > ID Applications: compact cards + View toggle — design only ===== */
+@media screen{
+#adminAppsBox{display:flex;flex-direction:column;gap:14px}
+#adminAppsBox>*{margin:0!important}
+.mx-app{--c:#1e8ff0;position:relative;overflow:hidden;background:#fff;border:0!important;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:16px 16px 46px!important;font-size:14px}
+.mx-app:nth-child(4n+1){--c:#e0488a}.mx-app:nth-child(4n+2){--c:#1e8ff0}.mx-app:nth-child(4n+3){--c:#1fa971}.mx-app:nth-child(4n+4){--c:#7a5af0}
+.mx-app::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;border-radius:0 0 12px 12px;background:radial-gradient(90% 120% at 15% 118%,color-mix(in srgb,var(--c) 20%,transparent) 0 52%,transparent 53%),radial-gradient(90% 120% at 85% 125%,color-mix(in srgb,var(--c) 13%,transparent) 0 52%,transparent 53%),linear-gradient(0deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
+.mx-app-top{display:flex;gap:14px;align-items:center}
+.mx-app-img{width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--c)!important;background:#f1f5f9!important;padding:2px}
+.mx-app-main{flex:1;min-width:0}
+.mx-app-name{font-size:17px;font-weight:800;line-height:1.25;color:color-mix(in srgb,var(--c) 70%,#000)}
+.mx-chip{display:inline-block;margin:4px 0 2px;padding:3px 10px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#000);font-size:12px;font-weight:700}
+.mx-app-sub{font-size:13px;color:#5b6684;word-break:break-word;line-height:1.4}
+.mx-app-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.mx-app-st .text-xs{font-size:12px;color:#6b7794}
+/* View toggle */
+.mx-app-det{margin-top:12px}
+.mx-app-det>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:8px;background:#e4effd;color:#1f74d6;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+.mx-app-det>summary::-webkit-details-marker{display:none}
+.mx-app-det>summary::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
+.mx-app-det>summary::after{content:"\203A";font-size:20px;line-height:1;transition:transform .2s}
+.mx-app-det[open]>summary::after{transform:rotate(90deg)}
+.mx-app-det>summary:focus-visible{outline:3px solid rgba(31,116,214,.4);outline-offset:2px}
+.mx-app-info{margin-top:12px;background:#f4f8fd;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.mx-app-info>div>span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7794;margin-bottom:3px}
+.mx-app-info>div>b{font-size:14px;color:#1b2340;font-weight:600}
+.mx-pchip{display:inline-block;font-style:normal;margin:2px 4px 2px 0;padding:3px 9px;border-radius:6px;background:#e4effd;color:#1f74d6;font-size:12px;font-weight:700}
+.mx-app-det .mt-2{margin-top:12px}
+.mx-app-det .btn-primary{background:#1f74d6;border-radius:8px;min-height:46px;flex:1}
+.mx-app-det .btn-secondary{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f;border-radius:8px;min-height:46px;flex:1}
 }
 </style>
 </body>
