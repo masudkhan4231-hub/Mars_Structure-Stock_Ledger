@@ -10622,5 +10622,49 @@ button[onclick="adminAddMaterial()"],button[onclick="adminAddProject()"],button[
 .modal-box div[style*="background:#eff6ff"] .btn{width:100%;min-height:46px;border-radius:8px;font-weight:700}
 }
 </style>
+<style id="mars-cs-rfq">
+/* ===== Comparative Statement + Request for Quotation dialogs — design only ===== */
+@media screen{
+.card.p-5:has(#csSave),.card.p-5:has(#rfSave){border-radius:16px;background:#f1f5fb!important;box-shadow:0 20px 50px rgba(15,23,42,.3);padding:22px 18px!important}
+.card.p-5:has(#csSave)>h3,.card.p-5:has(#rfSave)>h3{color:#1b2340;font-size:20px;font-weight:800}
+.card.p-5:has(#csSave)>.text-xs.text-muted,.card.p-5:has(#rfSave)>.text-xs.text-muted{font-size:13px;line-height:1.5;color:#5b6684}
+.card.p-5:has(#csSave) .text-xs.font-extrabold.text-navy,.card.p-5:has(#rfSave) .text-xs.font-extrabold.text-navy{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#1f74d6!important;margin-top:8px}
+.card.p-5:has(#csSave) .field-label,.card.p-5:has(#rfSave) .field-label{font-size:13px;font-weight:700;color:#26324f;margin-bottom:4px;display:block}
+.card.p-5:has(#csSave) .field,.card.p-5:has(#rfSave) .field{min-height:46px;border-radius:10px;background:#fff;border:1px solid #d5e0ef;font-size:15px}
+/* sticky action bar */
+.card.p-5:has(#csSave)>.flex.gap-2.mt-4,.card.p-5:has(#rfSave)>.flex.gap-2.mt-4{position:sticky;bottom:0;margin:14px -18px -22px;padding:12px 18px;background:#f1f5fb;border-top:1px solid #dbe5f3;border-radius:0 0 16px 16px}
+#csSave,#rfSave{flex:1;min-height:48px;border-radius:8px;background:#1f74d6;color:#fff;font-weight:700}
+#csClose,#rfClose{min-height:48px;border-radius:8px;background:#fff;border:1px solid #d9e3f2;color:#26324f;font-weight:700}
+/* --- RFQ: item cards --- */
+.card.p-5:has(#rfSave) .rounded-xl.border.p-3{--c:#7a5af0;position:relative;overflow:hidden;border:0!important;border-left:5px solid var(--c)!important;border-radius:12px;background:#fff!important;box-shadow:0 4px 14px rgba(40,60,120,.1);padding:14px!important}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-3>label{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.35}
+.card.p-5:has(#rfSave) .rf-c{width:22px;height:22px;flex:none;accent-color:#1f74d6;margin-top:1px}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-3 .text-muted{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:6px;background:#efeafd;color:#5b3bd0;font-size:12px;font-weight:700}
+/* --- RFQ: supplier cards, numbered, fields stacked (no cut-off placeholders) --- */
+.card.p-5:has(#rfSave) .space-y-2{counter-reset:rfs}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-2{position:relative;border:0!important;border-radius:12px;background:#fff!important;box-shadow:0 4px 14px rgba(40,60,120,.1);padding:14px 14px 14px 56px!important;display:flex;flex-direction:column;gap:8px}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-2::before{counter-increment:rfs;content:counter(rfs);position:absolute;left:12px;top:14px;width:32px;height:32px;border-radius:50%;border:2.5px solid #1e8ff0;color:#1f74d6;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;background:#fff}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-2 .grid{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+.card.p-5:has(#rfSave) .rounded-xl.border.p-2 .grid>.field{grid-column:auto!important}
+/* --- CS: supplier name inputs get a colour edge --- */
+.card.p-5:has(#csSave) .cs-s{border-left:5px solid #1e8ff0}
+.card.p-5:has(#csSave) .cs-s[data-k="0"]{border-left-color:#e0488a}.card.p-5:has(#csSave) .cs-s[data-k="1"]{border-left-color:#1e8ff0}.card.p-5:has(#csSave) .cs-s[data-k="2"]{border-left-color:#1fa971}.card.p-5:has(#csSave) .cs-s[data-k="3"]{border-left-color:#7a5af0}
+/* --- CS: item cards --- */
+.cs-l{position:relative;overflow:hidden;border:0!important;border-radius:12px;background:#fff!important;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:16px!important}
+.cs-l>div:first-child b{font-size:16px;color:#1b2340}
+.cs-l>div:first-child .text-muted{display:inline-block;margin-left:4px;padding:2px 8px;border-radius:6px;background:#e4effd;color:#1f74d6;font-size:12px;font-weight:700}
+.cs-l .cs-lo{margin-top:6px;font-size:12.5px}
+.cs-l .grid.grid-cols-6{display:grid!important;grid-template-columns:minmax(0,1fr) 96px 92px!important;gap:8px!important;align-items:stretch;background:#f6f9fd;border-radius:10px;padding:10px;margin-top:8px}
+.cs-l .grid.grid-cols-6>*{grid-column:auto!important}
+.cs-l .cs-sn{grid-column:1/-1!important;font-size:13px;font-weight:800}
+.cs-l .grid.grid-cols-6:nth-of-type(1) .cs-sn,.cs-l .cs-sn[data-k="0"]{color:#c92c75}
+.cs-l .cs-sn[data-k="1"]{color:#1f74d6}.cs-l .cs-sn[data-k="2"]{color:#107a4d}.cs-l .cs-sn[data-k="3"]{color:#5b3bd0}
+.cs-l .grid.grid-cols-6 .field{min-height:46px;padding:8px 10px;text-align:right}
+.cs-l .grid.grid-cols-6 label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:1px solid #d5e0ef;border-radius:10px;background:#fff;font-size:13.5px;font-weight:700;color:#26324f;cursor:pointer}
+.cs-l .grid.grid-cols-6 label:has(input:checked){background:#e3f6ed;border-color:#1fa971;color:#107a4d}
+.cs-l .cs-p{width:20px;height:20px;accent-color:#1fa971;margin:0}
+.cs-l .cs-why{margin-top:8px}
+}
+</style>
 </body>
 </html>
