@@ -10575,5 +10575,52 @@ div>.mx-user:nth-child(4n+1){--c:#e0488a}div>.mx-user:nth-child(4n+2){--c:#1e8ff
 .mx-user-btns>.nx-del::after{color:#b91c1c}
 }
 </style>
+<style id="mars-admin-lists">
+/* ===== Admin Panel > Projects / Materials / Engineers: clean rows — design only ===== */
+@media screen{
+/* shared card rows: Projects + Engineers */
+.modal-box [id^="prjRow"],.modal-box .space-y-2.max-h-80>.rounded-lg.bg-slate-100{--c:#1e8ff0;position:relative;overflow:hidden;background:#fff!important;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:14px 14px 48px!important;font-size:14px}
+.modal-box .space-y-2.max-h-80>:nth-child(4n+1){--c:#e0488a}.modal-box .space-y-2.max-h-80>:nth-child(4n+2){--c:#1e8ff0}.modal-box .space-y-2.max-h-80>:nth-child(4n+3){--c:#1fa971}.modal-box .space-y-2.max-h-80>:nth-child(4n+4){--c:#7a5af0}
+.modal-box [id^="prjRow"]::after,.modal-box .space-y-2.max-h-80>.rounded-lg.bg-slate-100::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;border-radius:0 0 12px 12px;background:radial-gradient(90% 120% at 15% 118%,color-mix(in srgb,var(--c) 20%,transparent) 0 52%,transparent 53%),radial-gradient(90% 120% at 85% 125%,color-mix(in srgb,var(--c) 13%,transparent) 0 52%,transparent 53%),linear-gradient(0deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
+.modal-box .space-y-2.max-h-80{max-height:none!important;overflow:visible!important;display:flex;flex-direction:column;gap:14px}
+.modal-box .space-y-2.max-h-80>*{margin:0!important}
+.modal-box [id^="prjRow"]>.flex,.modal-box .space-y-2.max-h-80>.rounded-lg.bg-slate-100>.flex.items-center.justify-between{flex-direction:column;align-items:stretch!important;gap:12px!important}
+.modal-box [id^="prjRow"] .min-w-0,.modal-box .space-y-2.max-h-80>.rounded-lg .min-w-0{width:100%}
+.modal-box [id^="prjRow"] .truncate,.modal-box .space-y-2.max-h-80 .truncate,#materialsListContainer .truncate{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+.modal-box [id^="prjRow"] .min-w-0>.font-bold,.modal-box .space-y-2.max-h-80>.rounded-lg .min-w-0>.font-bold{font-size:17px;line-height:1.3;color:color-mix(in srgb,var(--c) 70%,#000)}
+.modal-box [id^="prjRow"] .min-w-0>div:not(.font-bold),.modal-box .space-y-2.max-h-80>.rounded-lg .min-w-0>div:not(.font-bold){font-size:13px;color:#5b6684;margin-top:2px}
+.modal-box [id^="prjRow"] .text-amber-700{color:#b45309}
+.modal-box [id^="prjRow"] .shrink-0,.modal-box .space-y-2.max-h-80>.rounded-lg .shrink-0{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px!important;width:100%}
+.modal-box [id^="prjRow"] .shrink-0>span{grid-column:1/-1;display:block;text-align:left!important;padding:8px 12px;border-radius:8px;background:#f4f8fd;font-size:13px;font-weight:600;color:#1b2340}
+.modal-box [id^="prjRow"] .shrink-0>.nx-ib,.modal-box .space-y-2.max-h-80>.rounded-lg .shrink-0>.nx-ib{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;width:100%!important;min-width:0!important;min-height:46px;height:auto!important;margin:0!important;padding:8px 6px!important;border-radius:8px;background:#eef3fb!important;border:1px solid #d9e3f2!important}
+.modal-box [id^="prjRow"] .shrink-0>.nx-ib svg,.modal-box .space-y-2.max-h-80>.rounded-lg .shrink-0>.nx-ib svg{width:22px!important;height:22px!important}
+.modal-box [id^="prjRow"] .shrink-0>.nx-ib::after,.modal-box .space-y-2.max-h-80>.rounded-lg .shrink-0>.nx-ib::after{font-size:13.5px;color:#26324f}
+.nx-ib[onclick^="adminEditProjectEngineer"]::after{content:"Engineer"}
+.nx-ib[onclick^="adminEditProjectLocation"]::after{content:"Location"}
+.nx-ib[onclick^="adminEditEngineerProjects"]::after{content:"Projects"}
+.modal-box .shrink-0>.nx-del{background:#fdecec!important;border-color:#f6c9c9!important}
+.modal-box .shrink-0>.nx-del::after{color:#b91c1c!important}
+.modal-box .nx-pj-meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+/* engineer role/PIN controls */
+.modal-box .space-y-2.max-h-80>.rounded-lg>.flex.flex-wrap.items-center.gap-2.mt-2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin-top:12px}
+.modal-box .space-y-2.max-h-80>.rounded-lg>.flex.flex-wrap.items-center.gap-2.mt-2>select{grid-column:1/-1;max-width:none!important;width:100%;padding:10px 12px!important;border-radius:8px}
+.modal-box .space-y-2.max-h-80>.rounded-lg>.flex.flex-wrap.items-center.gap-2.mt-2>.btn{min-height:44px;border-radius:8px;background:#eef3fb;border:1px solid #d9e3f2;color:#26324f;font-weight:700}
+.modal-box .space-y-2.max-h-80>.rounded-lg>.flex.flex-wrap.items-center.gap-2.mt-2>:is(b,span){grid-column:1/-1}
+/* Materials rows: compact, readable names, small icon buttons */
+#materialsListContainer{max-height:none!important;overflow:visible!important}
+#materialsListContainer .rounded-lg.bg-slate-100{background:#fff!important;border-radius:10px;box-shadow:0 2px 10px rgba(40,60,120,.09);padding:10px 12px!important;font-size:14px}
+#materialsListContainer .min-w-0>.font-bold{font-size:14px;color:#1b2340}
+#materialsListContainer .min-w-0>.text-muted{font-size:12.5px;color:#5b6684}
+#materialsListContainer .shrink-0{gap:6px!important}
+#materialsListContainer .nx-ib{width:38px!important;min-width:0!important;height:38px!important;padding:5px!important;margin:0!important;border-radius:8px;background:#eef3fb!important;border:1px solid #d9e3f2!important}
+#materialsListContainer .nx-ib::after{display:none}
+#materialsListContainer .nx-ib svg{width:22px!important;height:22px!important}
+#materialsListContainer .nx-del{background:#fdecec!important;border-color:#f6c9c9!important}
+/* forms + info box */
+button[onclick="adminAddMaterial()"],button[onclick="adminAddProject()"],button[onclick="adminAddEngineer()"]{width:100%;min-height:48px;border-radius:8px;background:#1f74d6;font-weight:700}
+.modal-box div[style*="background:#eff6ff"]{background:#fff!important;border:0!important;border-left:5px solid #1e8ff0!important;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.1);padding:16px!important}
+.modal-box div[style*="background:#eff6ff"] .btn{width:100%;min-height:46px;border-radius:8px;font-weight:700}
+}
+</style>
 </body>
 </html>
