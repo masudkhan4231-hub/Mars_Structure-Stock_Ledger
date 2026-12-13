@@ -8367,9 +8367,9 @@ function drawBills(){const el=$('acBills');if(!el)return;const fs=$('acFS').valu
       <div><label class="field-label">Cash / bank account</label><input id="pc_${b.no}" list="acAcDl" class="field" placeholder="e.g. Cash in Hand, City Bank"></div>
       <div><label class="field-label">Reference / txn ID</label><input id="pr_${b.no}" class="field"></div><div><label class="field-label">Payment date</label><input id="pd_${b.no}" type="date" class="field" value="${today()}"></div>
       <div class="col-span-2"><button class="btn btn-primary" onclick="acPay('${b.no}')">Pay &amp; create voucher</button></div></div>`;
-    return `<div class="rounded-xl border border-line bg-white p-3 text-sm"><div><b>${esc(b.no)}</b> · ${stat(b.status)}${b.overBudget?' <b style="color:#b91c1c;font-size:11px">OVER BUDGET by '+money(b.overBy)+'</b>':''}${ovd?' <b style="color:#b91c1c;font-size:11px">OVERDUE</b>':''}</div>
-    <div class="mt-1"><b>${esc(b.payee)}</b> · ${esc(b.cat)}${b.kind==='advance'?' · <b>'+esc(b.advType)+'</b>':''}${b.prj?' · '+esc(b.prj):''}</div><div class="text-xs text-muted">${esc(b.purpose)}${b.invNo?' · Inv '+esc(b.invNo):''}${b.billNo?' · Bill '+esc(b.billNo):''}${b.poNo?' · PO '+esc(b.poNo):''}${b.mrr?' · MRR '+esc(b.mrr):''}${b.dueDate?' · due '+dsp(b.dueDate):''}</div>
-    <div class="mt-1">${b.ded?'Gross '+money(gr(b))+' − deductions '+money(b.ded)+' = Net':'Total'} <b>${money(b.amount)}</b> · Paid ${money(b.paid)} · Due <b>${money(d)}</b></div>${b.contractNo?`<div class="text-xs text-muted">Running bill ${b.runNo} of ${esc(b.contractNo)} · work done to date ${money(b.cumWork)}</div>`:''}${b.ded?`<div class="text-xs text-muted">${b.tds?'TDS '+money(b.tds)+' · ':''}${b.vat?'VAT '+money(b.vat)+' · ':''}${b.ait?'AIT '+money(b.ait)+' · ':''}${b.ret?'Retention '+money(b.ret):''}</div>`:''}${b.kind==='settle'?`<div class="text-xs text-muted">Settles: ${esc(b.settleAcct)}</div>`:''}${b.kind==='advance'?advInfo(b):''}${b.link?'<div class="text-xs text-muted">Linked: '+esc(b.link)+'</div>':''}${filesHtml(b)}<div class="mt-2">${a}</div>
+    return `<div class="rounded-xl border border-line bg-white p-3 text-sm mx-bill mx-s-${esc(b.status)}"><div class="mx-bh"><b>${esc(b.no)}</b>${stat(b.status)}${b.overBudget?' <b style="color:#b91c1c;font-size:11px">OVER BUDGET by '+money(b.overBy)+'</b>':''}${ovd?' <b style="color:#b91c1c;font-size:11px">OVERDUE</b>':''}</div>
+    <div class="mt-1 mx-bp"><b>${esc(b.payee)}</b> · ${esc(b.cat)}${b.kind==='advance'?' · <b>'+esc(b.advType)+'</b>':''}${b.prj?' · '+esc(b.prj):''}</div><div class="text-xs text-muted">${esc(b.purpose)}${b.invNo?' · Inv '+esc(b.invNo):''}${b.billNo?' · Bill '+esc(b.billNo):''}${b.poNo?' · PO '+esc(b.poNo):''}${b.mrr?' · MRR '+esc(b.mrr):''}${b.dueDate?' · due '+dsp(b.dueDate):''}</div>
+    <div class="mt-1">${b.ded?'Gross '+money(gr(b))+' − deductions '+money(b.ded)+' = Net':'Total'} <b>${money(b.amount)}</b> · Paid ${money(b.paid)} · Due <b>${money(d)}</b></div>${b.contractNo?`<div class="text-xs text-muted">Running bill ${b.runNo} of ${esc(b.contractNo)} · work done to date ${money(b.cumWork)}</div>`:''}${b.ded?`<div class="text-xs text-muted">${b.tds?'TDS '+money(b.tds)+' · ':''}${b.vat?'VAT '+money(b.vat)+' · ':''}${b.ait?'AIT '+money(b.ait)+' · ':''}${b.ret?'Retention '+money(b.ret):''}</div>`:''}${b.kind==='settle'?`<div class="text-xs text-muted">Settles: ${esc(b.settleAcct)}</div>`:''}${b.kind==='advance'?advInfo(b):''}${b.link?'<div class="text-xs text-muted">Linked: '+esc(b.link)+'</div>':''}${filesHtml(b)}<div class="mx-bact">${a}</div>
     <details class="mt-2"><summary class="text-xs text-muted">History</summary>${(b.hist||[]).map(h=>`<div class="text-xs">${dd(h.at)} · ${esc(h.by)} · ${esc(h.act)}</div>`).join('')}</details></div>`;}).join('')+more||'<div class="text-xs text-muted">No bills.</div>';}
 function filesHtml(b){const fs=b.files||[];let h='<div class="mt-2 text-xs"><b>Attachments</b> '+(fs.length?'':'<span class="text-muted">none</span>');
   h+=fs.map(f=>` · <a href="#" onclick="acViewFile('${f.id}');return false" style="color:#0b5ed7">${esc(f.name)}</a> <span class="text-muted">(${esc(f.type)}, ${f.kb} KB)</span>${isAd()?` <a href="#" onclick="acDelFile('${b.no}','${f.id}');return false" style="color:#b91c1c" title="Remove attachment"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></a>`:''}`).join('');
@@ -9977,8 +9977,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function acHistory(d){
     const rows=Array.from(d.children).filter(x=>x.tagName==='DIV').map(x=>x.textContent.trim()).filter(Boolean);if(!rows.length)return;
     const ev=rows.map(t=>{const p=t.split(' · ');return{date:p[0]||'',by:p[1]||'',act:p.slice(2).join(' · ')};});
-    const w=document.createElement('div');w.className='nx-hist';w.dataset.nxh='1';
-    w.innerHTML='<div class="nx-hist-h">'+CLOCK+'<span>History</span><em>'+ev.length+'</em></div><div class="nr-tl">'+ev.map((e,i)=>{
+    const w=document.createElement('details');w.className='nx-hist';w.dataset.nxh='1';
+    w.innerHTML='<summary class="nx-hist-h">'+CLOCK+'<span>History</span><em>'+ev.length+'</em></summary><div class="nr-tl">'+ev.map((e,i)=>{
       const bad=/reject|cancel|declin|return/i.test(e.act),last=i===ev.length-1;
       return '<div class="nr-st '+(bad?'nr-rej':'nr-done')+(last?' nr-last':'')+'"><div class="nr-dotw"><span class="nr-dot">'
         +(bad?'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>')
@@ -10749,6 +10749,59 @@ button[onclick="shNewReq()"]{width:100%;min-height:48px}
 .mx-sq-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mx-sq-act:empty{display:none}
 .mx-sq-act>.btn{min-height:44px;border-radius:8px;font-weight:700}
+}
+</style>
+<style id="mars-bills">
+/* ===== Accounts: All bills cards, History dropdown, New bill form — design only ===== */
+@media screen{
+/* History = closed dropdown */
+details.nx-hist{border:0;border-radius:10px;background:#f4f8fd;padding:0;margin-top:12px}
+details.nx-hist>summary.nx-hist-h{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;margin:0;padding:0 14px;cursor:pointer;user-select:none;color:#26324f}
+details.nx-hist>summary::-webkit-details-marker{display:none}
+details.nx-hist>summary::after{content:"\203A";margin-left:auto;font-size:22px;line-height:1;color:#1f74d6;transition:transform .2s}
+details.nx-hist[open]>summary::after{transform:rotate(90deg)}
+details.nx-hist>summary:focus-visible{outline:3px solid rgba(31,116,214,.4);outline-offset:2px;border-radius:10px}
+details.nx-hist>.nr-tl{padding:6px 14px 14px}
+/* bill cards */
+#accSection .rounded-xl.border-line.mx-bill{--c:#1e8ff0;position:relative;overflow:hidden;border:0!important;border-radius:12px!important;background:#fff;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:16px 16px 50px!important}
+.mx-bill.mx-s-paid,.mx-bill.mx-s-partially_paid{--c:#1fa971!important}
+.mx-bill.mx-s-pending_verification,.mx-bill.mx-s-pending_approval,.mx-bill.mx-s-pending_ed{--c:#7a5af0!important}
+.mx-bill.mx-s-approved,.mx-bill.mx-s-draft{--c:#1e8ff0!important}
+.mx-bill.mx-s-rejected,.mx-bill.mx-s-cancelled{--c:#e0488a!important}
+.mx-bill::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;border-radius:0 0 12px 12px;background:radial-gradient(90% 120% at 15% 118%,color-mix(in srgb,var(--c) 20%,transparent) 0 52%,transparent 53%),radial-gradient(90% 120% at 85% 125%,color-mix(in srgb,var(--c) 13%,transparent) 0 52%,transparent 53%),linear-gradient(0deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
+.mx-bh{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mx-bh>b:first-child{font-size:18px;font-weight:800;color:color-mix(in srgb,var(--c) 70%,#000)}
+.mx-bp{font-size:15px;line-height:1.4;margin-top:8px!important}
+.mx-bill>.text-xs.text-muted{font-size:12.5px;line-height:1.5;color:#5b6684;margin-top:2px}
+/* attachments: one tidy block */
+.mx-bill>.mt-2.text-xs{background:#f4f8fd;border-radius:10px;padding:10px 12px;margin-top:12px!important;font-size:13px}
+.mx-bill div:has(>input[type=file]){margin-top:10px!important}
+.mx-bill div:has(>input[type=file])>.field{max-width:none!important;width:100%!important}
+.mx-bill input[type=file]{min-height:46px}
+.mx-bill div:has(>input[type=file])>button{width:100%;min-height:46px;border-radius:8px;background:#eef3fb;border:1px solid #d9e3f2;font-weight:700}
+/* action buttons: tidy 2-column grid */
+.mx-bact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.mx-bact:empty{display:none}
+.mx-bact>.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:0!important;padding:8px 10px!important;border-radius:8px;font-size:14px;font-weight:700;white-space:normal;line-height:1.2}
+.mx-bact>.btn-primary{background:#1f74d6;color:#fff;border:0}
+.mx-bact>.btn-secondary{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f}
+.mx-bact>.btn[onclick*="'rej'"],.mx-bact>.btn[onclick*="'cancel'"]{background:#fdecec;border-color:#f6c9c9;color:#b91c1c}
+.mx-bact>.btn:last-child:nth-child(odd){grid-column:1/-1}
+.mx-bact>.grid,.mx-bact>span{grid-column:1/-1}
+.mx-bact .btn-primary{background:#1f74d6;color:#fff}
+.mx-bact .field{min-height:46px;border-radius:10px}
+/* New bill / expense form */
+[data-pane="new"] .acSecBox{--c:#e0488a;border:0!important;border-left:5px solid var(--c)!important;border-radius:12px!important;background:#fff;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:16px!important;margin-bottom:14px}
+[data-pane="new"] .acSecBox:nth-of-type(4n+2){--c:#1e8ff0}[data-pane="new"] .acSecBox:nth-of-type(4n+3){--c:#1fa971}[data-pane="new"] .acSecBox:nth-of-type(4n+4){--c:#7a5af0}
+[data-pane="new"] .acSecH{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:color-mix(in srgb,var(--c) 70%,#000);margin-bottom:12px}
+[data-pane="new"] .field{min-height:46px;border-radius:10px}
+[data-pane="new"] .field-label{font-size:13px;font-weight:700;color:#26324f}
+[data-pane="new"] .grid{gap:12px!important}
+[data-pane="new"] details>summary{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:#eef3fb;font-weight:700;font-size:13.5px;color:#26324f;cursor:pointer}
+[data-pane="new"] .flex.gap-2.flex-wrap.items-center:has(>button[onclick^="acSubmit"]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin-top:6px}
+[data-pane="new"] button[onclick^="acSubmit"]{min-height:48px;border-radius:8px;font-weight:700;width:100%}
+[data-pane="new"] button[onclick="acSubmit(0)"]{background:#1f74d6;color:#fff}
+[data-pane="new"] button[onclick="acSubmit(1)"]{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f}
 }
 </style>
 </body>
