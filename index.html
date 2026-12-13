@@ -6723,10 +6723,10 @@ async function deleteEntryFromFirebase(firebaseId){
       users=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));if(window.marsSyncLoginIds)window.marsSyncLoginIds(users);
       let off=false,strict=false;try{const st=await fb().collection('config').doc('settings').get();off=!!(st.exists&&st.data().legacyLoginOff);strict=!!(st.exists&&st.data().strictRules);}catch(e){}
       window._legacyOff=off;window._strict=strict;
-      box.innerHTML=`<div class="rounded-xl border p-3 mb-3 text-sm" style="${strict?'border-color:#86efac;background:#f0fdf4':'border-color:#fcd34d;background:#fffbeb'}"><b>Database lock: ${strict?'ON':'OFF'}</b><div class="text-xs text-muted mt-1">${strict?'Only approved email accounts (and Admin) can read business data: ledger, requisitions, POs, RFQs, quotations, suppliers. ID and PIN sessions are blocked.':'Anyone who can open the app can still read business data. Turn this ON after every engineer has an email account and has signed in once.'}</div><div class="flex gap-2 mt-2 flex-wrap"><button class="btn ${strict?'btn-secondary':'btn-primary'}" onclick="marsStrictToggle()">${strict?'Turn OFF':'Turn ON'}</button><button class="btn btn-secondary" onclick="marsAuditView()">View audit log</button></div></div><div class="rounded-xl border p-3 mb-3 text-sm"><b>Engineer ID &amp; PIN login: ${off?'OFF':'ON'}</b><div class="text-xs text-muted mt-1">${off?'Everyone must sign in with email and password.':'Old ID and PIN login still works. Turn it OFF only after every engineer has an email account.'}</div><button class="btn btn-secondary mt-2" onclick="marsLegacyToggle()">${off?'Turn ON again':'Turn OFF'}</button></div>
+      box.innerHTML=`<div class="rounded-xl border p-3 mb-3 text-sm mx-set ${strict?'mx-on':'mx-warn'}"><b>Database lock: ${strict?'ON':'OFF'}</b><div class="text-xs text-muted mt-1">${strict?'Only approved email accounts (and Admin) can read business data: ledger, requisitions, POs, RFQs, quotations, suppliers. ID and PIN sessions are blocked.':'Anyone who can open the app can still read business data. Turn this ON after every engineer has an email account and has signed in once.'}</div><div class="flex gap-2 mt-2 flex-wrap"><button class="btn ${strict?'btn-secondary':'btn-primary'}" onclick="marsStrictToggle()">${strict?'Turn OFF':'Turn ON'}</button><button class="btn btn-secondary" onclick="marsAuditView()">View audit log</button></div></div><div class="rounded-xl border p-3 mb-3 text-sm mx-set ${off?'mx-on':'mx-warn'}"><b>Engineer ID &amp; PIN login: ${off?'OFF':'ON'}</b><div class="text-xs text-muted mt-1">${off?'Everyone must sign in with email and password.':'Old ID and PIN login still works. Turn it OFF only after every engineer has an email account.'}</div><button class="btn btn-secondary mt-2" onclick="marsLegacyToggle()">${off?'Turn ON again':'Turn OFF'}</button></div>
         <div class="text-xs text-muted mb-3">People who sign in with email and password. Their Role and Projects are set here by email address.</div>
         <button class="btn btn-primary mb-3" onclick="marsUserEdit(null)">Add account by email</button>
-        <div class="space-y-2">${users.map((u,i)=>`<div class="rounded-xl border p-3 text-sm"><b>${esc(u.name||'')}</b>${u.engineerId?' <span class="text-xs text-muted">· '+esc(u.engineerId)+'</span>':' <button class="btn btn-secondary" style="padding:2px 8px" onclick="marsUserGenId('+i+')">Generate ID</button>'}${u.disabled?' <b style="color:#b91c1c">· Disabled</b>':''}<div class="text-xs text-muted">${esc(u.email||u.id)}<br>${esc(RL[u.role]||u.role)} · ${esc((u.projects||[]).join(', ')||'All projects')}</div><div class="flex gap-2 mt-2"><button class="btn btn-secondary" onclick="marsUserEdit(${i})">Edit</button><button class="btn btn-secondary" onclick="marsUserToggle(${i})">${u.disabled?'Enable':'Disable'}</button><button class="btn btn-secondary" style="color:#b91c1c" onclick="marsUserDelete(${i})">Delete</button></div></div>`).join('')||'<div class="text-xs text-muted">No accounts yet. Approve an application or add one by email.</div>'}</div>`;
+        <div class="space-y-2">${users.map((u,i)=>`<div class="rounded-xl border p-3 text-sm mx-user${u.disabled?' mx-dis':''}"><div class="mx-user-top"><span class="mx-av" aria-hidden="true">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</span><div class="mx-user-main"><div class="mx-user-name">${esc(u.name||'')}</div><div class="mx-user-sub">${esc(u.email||u.id)}</div></div></div><div class="mx-user-tags">${u.engineerId?'<span class="mx-chip">ID '+esc(u.engineerId)+'</span>':'<button class="btn btn-secondary" style="padding:2px 8px" onclick="marsUserGenId('+i+')">Generate ID</button>'}<span class="mx-chip mx-role">${esc(RL[u.role]||u.role)}</span>${u.disabled?'<span class="mx-chip mx-bad">Disabled</span>':''}</div>${(u.projects&&u.projects.length)?'<details class="mx-app-det mx-prj"><summary>View projects ('+u.projects.length+')</summary><div class="mx-app-info"><div>'+u.projects.map(x=>'<i class="mx-pchip">'+esc(x)+'</i>').join('')+'</div></div></details>':'<div class="mx-all">All projects</div>'}<div class="mx-user-btns"><button class="btn btn-secondary" onclick="marsUserEdit(${i})">Edit</button><button class="btn btn-secondary" onclick="marsUserToggle(${i})">${u.disabled?'Enable':'Disable'}</button><button class="btn btn-secondary" style="color:#b91c1c" onclick="marsUserDelete(${i})">Delete</button></div></div>`).join('')||'<div class="text-xs text-muted">No accounts yet. Approve an application or add one by email.</div>'}</div>`;
     }catch(e){box.innerHTML='<div class="text-xs" style="color:#b91c1c">Could not load accounts: '+esc(e.code||e.message)+'. Add the users rules block in Firestore.</div>';}
   };
   window.marsStrictToggle=async()=>{
@@ -10538,6 +10538,41 @@ div[style*="z-index:999999"] .card.p-5>.text-xs.text-muted.mb-3 b{display:block;
 .mx-app-det .mt-2{margin-top:12px}
 .mx-app-det .btn-primary{background:#1f74d6;border-radius:8px;min-height:46px;flex:1}
 .mx-app-det .btn-secondary{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f;border-radius:8px;min-height:46px;flex:1}
+}
+</style>
+<style id="mars-accounts">
+/* ===== Admin Panel > Accounts: clean cards, equal buttons — design only ===== */
+@media screen{
+.mx-set{border:0!important;border-left:5px solid var(--c,#1e8ff0)!important;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.1);padding:16px!important;background:#fff}
+.mx-set.mx-on{--c:#1fa971;background:#f1faf6}
+.mx-set.mx-warn{--c:#f0a020;background:#fff8ea}
+.mx-set>b{font-size:16px;color:#1b2340}
+.mx-set .text-xs{font-size:13px;line-height:1.5;color:#5b6684}
+.mx-set .btn{min-height:44px;border-radius:8px;font-weight:700}
+.mx-set .btn-secondary{background:#fff;border:1px solid #d9e3f2;color:#26324f}
+.mx-set .btn-primary{background:#1f74d6;color:#fff}
+button[onclick="marsUserEdit(null)"]{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:8px;background:#1f74d6;font-weight:700}
+.mx-user{--c:#1e8ff0;position:relative;overflow:hidden;background:#fff;border:0!important;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.12);padding:16px 16px 50px!important;font-size:14px}
+div>.mx-user:nth-child(4n+1){--c:#e0488a}div>.mx-user:nth-child(4n+2){--c:#1e8ff0}div>.mx-user:nth-child(4n+3){--c:#1fa971}div>.mx-user:nth-child(4n+4){--c:#7a5af0}
+.mx-user::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;border-radius:0 0 12px 12px;background:radial-gradient(90% 120% at 15% 118%,color-mix(in srgb,var(--c) 20%,transparent) 0 52%,transparent 53%),radial-gradient(90% 120% at 85% 125%,color-mix(in srgb,var(--c) 13%,transparent) 0 52%,transparent 53%),linear-gradient(0deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 70%)}
+.mx-user.mx-dis{opacity:.78}
+.mx-user-top{display:flex;gap:12px;align-items:center}
+.mx-av{width:48px;height:48px;flex:none;border-radius:50%;border:2.5px solid var(--c);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:color-mix(in srgb,var(--c) 70%,#000);background:#fff}
+.mx-user-main{min-width:0;flex:1}
+.mx-user-name{font-size:17px;font-weight:800;line-height:1.25;color:color-mix(in srgb,var(--c) 70%,#000)}
+.mx-user-sub{font-size:13px;color:#5b6684;word-break:break-all}
+.mx-user-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mx-chip.mx-role{background:#eef3fb;color:#26324f}
+.mx-chip.mx-bad{background:#fdecec;color:#b91c1c}
+.mx-all{margin-top:10px;font-size:13px;color:#5b6684}
+.mx-prj{margin-top:10px}
+.mx-prj>summary{min-height:40px;font-size:13.5px}
+.mx-user-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mx-user-btns>.btn,.mx-user-btns>.nx-ib{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;width:100%!important;min-width:0!important;min-height:46px;height:auto!important;margin:0!important;padding:8px 6px!important;border-radius:8px;background:#eef3fb!important;border:1px solid #d9e3f2!important;font-size:13.5px;font-weight:700;color:#26324f}
+.mx-user-btns>.nx-ib svg{width:22px!important;height:22px!important}
+.mx-user-btns>.nx-ib::after{font-size:13.5px;color:#26324f}
+.mx-user-btns>.nx-del,.mx-user-btns>.btn:last-child{background:#fdecec!important;border-color:#f6c9c9!important;color:#b91c1c}
+.mx-user-btns>.nx-del::after{color:#b91c1c}
 }
 </style>
 </body>
