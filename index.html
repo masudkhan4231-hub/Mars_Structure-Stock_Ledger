@@ -10323,6 +10323,13 @@ body .hx-st .hx-go{top:10px;right:10px}
 #sidebar{z-index:80!important}
 .nx-collapsed .nx-sec.nx-fly>.nx-sub{z-index:200!important}
 }
+/* active-leaf marker: light bar on the vertical line, moves with the clicked item */
+#sidebar .nx-sub-in::before{left:7px;width:2px;background:rgba(255,255,255,.28)}
+#sidebar .nx-sub .nx-sub .nx-sub-in::before{left:3px}
+#sidebar .nx-sub .nav-item.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:2px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.85);animation:mxbar .25s ease-out}
+@keyframes mxbar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.nx-collapsed .nx-sub .nav-item.active::before{display:none!important}
+@media (prefers-reduced-motion:reduce){#sidebar .nx-sub .nav-item.active::before{animation:none}}
 </style>
 <style id="mars-cards">
 /* ===== MARS card polish: Requisition List, Track Requisition, Requisition cards — design only ===== */
@@ -10365,6 +10372,25 @@ background:radial-gradient(90% 120% at 15% 118%,color-mix(in srgb,var(--c) 20%,t
 .ng-table tr.ng-row td:first-child{padding-top:0!important}
 .ng-table tbody{display:block;padding:2px}
 }
+}
+</style>
+<style id="mars-icons">
+/* ===== MARS top-bar icons: settings (blue gear) + exit (red door/arrow) — design only ===== */
+@media screen{
+.top-actions button[onclick="openAdminSettings()"],#btnAdminToggle.bg-red-500{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;min-width:42px;border:0!important;border-radius:999px!important;color:#fff!important;font-weight:700;transition:transform .15s,box-shadow .15s,filter .15s}
+.top-actions button[onclick="openAdminSettings()"]{background:linear-gradient(135deg,#2b8af5,#0f75ef)!important;box-shadow:0 4px 12px rgba(15,117,239,.35)}
+#btnAdminToggle.bg-red-500{background:linear-gradient(135deg,#ff4b45,#e5171a)!important;box-shadow:0 4px 12px rgba(200,20,20,.35)}
+.top-actions button[onclick="openAdminSettings()"]>svg,#btnAdminToggle.bg-red-500>svg{display:none!important}
+.top-actions button[onclick="openAdminSettings()"]::before,#btnAdminToggle.bg-red-500::before{content:"";flex:none;width:26px;height:26px;background-repeat:no-repeat;background-position:center;background-size:contain}
+.top-actions button[onclick="openAdminSettings()"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M77.23,43.46 L85.68,45.21 L85.68,54.79 L77.23,56.54 L73.87,64.63 L78.62,71.84 L71.84,78.62 L64.63,73.87 L56.54,77.23 L54.79,85.68 L45.21,85.68 L43.46,77.23 L35.37,73.87 L28.16,78.62 L21.38,71.84 L26.13,64.63 L22.77,56.54 L14.32,54.79 L14.32,45.21 L22.77,43.46 L26.13,35.37 L21.38,28.16 L28.16,21.38 L35.37,26.13 L43.46,22.77 L45.21,14.32 L54.79,14.32 L56.54,22.77 L64.63,26.13 L71.84,21.38 L78.62,28.16 L73.87,35.37 Z M50,38 a12,12 0 1,0 0.01,0 Z'/%3E%3Ccircle cx='50' cy='50' r='5' fill='%231f7cf0'/%3E%3C/svg%3E")}
+#btnAdminToggle.bg-red-500::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 26H32a8 8 0 0 0-8 8v32a8 8 0 0 0 8 8h14'/%3E%3Cpath d='M40 50h36'/%3E%3Cpath d='M63 36l14 14-14 14'/%3E%3C/svg%3E")}
+.top-actions button[onclick="openAdminSettings()"]:hover::before{animation:mxspin 1.2s linear infinite}
+#btnAdminToggle.bg-red-500:hover::before{animation:mxnudge .9s ease-in-out infinite}
+.top-actions button[onclick="openAdminSettings()"]:hover,#btnAdminToggle.bg-red-500:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.top-actions button[onclick="openAdminSettings()"]:active,#btnAdminToggle.bg-red-500:active{transform:scale(.95)}
+@keyframes mxspin{to{transform:rotate(360deg)}}
+@keyframes mxnudge{0%,100%{transform:translateX(-1px)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.top-actions button::before{animation:none!important}}
 }
 </style>
 </body>
