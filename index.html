@@ -10804,5 +10804,51 @@ details.nx-hist>.nr-tl{padding:6px 14px 14px}
 [data-pane="new"] button[onclick="acSubmit(1)"]{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f}
 }
 </style>
+<style id="mars-reports">
+/* ===== Bill attachments, amount rows, Inventory Reports page — design only ===== */
+@media screen{
+/* bill attachment block */
+.mx-bill .nx-att{flex-wrap:wrap;align-items:center;row-gap:8px}
+.mx-bill .nx-att>div:has(>input[type=file]){flex:1 1 100%;width:100%;order:3;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px!important;padding:12px;border:1.5px dashed #9ec5f5;border-radius:10px;background:#fff;margin-top:4px!important}
+.mx-bill .nx-att>div:has(>input[type=file])>input[type=file]{grid-column:1/-1}
+.mx-bill .nx-att>div:has(>input[type=file])>button{width:auto;padding:0 22px;background:#e4effd;color:#1f74d6;border:1px solid #bcd6f5}
+#accSection input[type=file]{width:100%;min-height:48px;padding:6px;font-size:13px;background:#f8fbff;border:1px solid #d5e0ef;border-radius:10px;color:#5b6684}
+#accSection input[type=file]::file-selector-button{margin-right:10px;padding:9px 14px;border:0;border-radius:8px;background:#1f74d6;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+/* Total / Paid / Due: one row each, numbers never wrap */
+.nx-amt{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
+.nx-amt>div{display:flex!important;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px!important}
+.nx-amt span{font-size:11px;letter-spacing:.08em}
+.nx-amt b{font-size:15px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+/* --- Inventory Reports page --- */
+#pdfCard{display:none!important}
+.rp-h{font-size:11.5px;letter-spacing:.1em;color:#1f74d6;margin:0 4px 8px}
+.rp-list{background:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 4px 18px rgba(40,60,120,.12);overflow:hidden}
+.rp-row{min-height:64px;gap:14px;border-bottom:1px solid #eef3fb}
+.rp-ic{width:42px;height:42px;border-radius:50%;background:#fff!important;border:2.5px solid currentColor}
+.rp-ic.b{color:#1e8ff0}.rp-ic.a{color:#e0488a}.rp-ic.g{color:#1fa971}.rp-ic.s{color:#7a5af0}
+.rp-row b{font-size:15px;color:#1b2340}
+.rp-row small{font-size:12.5px;color:#5b6684}
+.rp-go{color:#1f74d6}
+.rp-cat{background:#f4f8fd}
+#advancedTools,#activitySection{border:0;border-radius:12px;box-shadow:0 4px 18px rgba(40,60,120,.12)}
+#advancedTools .section-title,#activitySection .section-title{font-size:18px;color:#1b2340}
+#syncStatus,#sheetSyncStatus{background:#e3f6ed!important;color:#107a4d!important;border-radius:6px!important;font-size:11px}
+#advancedTools>.flex.items-center.justify-between{flex-direction:column;align-items:flex-start;gap:10px}
+#advancedTools .grid.grid-cols-1{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#advancedTools .grid.grid-cols-1>div:first-child,#advancedTools .grid.grid-cols-1>div:last-child{grid-column:1/-1}
+#advancedTools .field{min-height:46px;border-radius:10px}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4>.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;margin:0;border-radius:8px;font-weight:700;font-size:14px}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4>.btn-secondary{background:#eef3fb;border:1px solid #d9e3f2;color:#26324f}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4>.btn-success{background:#168a5a;color:#fff}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4>.btn-primary{background:#1f74d6;color:#fff}
+#advancedTools>.flex.flex-wrap.gap-2.mt-4>.btn-warning{background:#eee9fd;color:#5b3bd0;border:1px solid #d9cffa}
+#advancedTools .rounded-xl.border.border-line{border:0!important;border-left:5px solid #1e8ff0!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(40,60,120,.1);background:#fff}
+#advancedTools .rounded-xl.border.border-line:nth-child(2){border-left-color:#e0488a!important}
+#advancedTools .rounded-xl .font-extrabold{font-size:15px;color:#1b2340}
+#projectSummary>*{background:#f4f8fd;border-radius:10px;padding:10px 12px}
+#stockAlerts>*{background:#fde7f1;border-radius:10px;padding:10px 12px;color:#a3185a}
+}
+</style>
 </body>
 </html>
