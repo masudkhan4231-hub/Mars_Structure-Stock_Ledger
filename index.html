@@ -11129,12 +11129,12 @@ async function syncOne(t){
         const items=(r.items||[]).map(i=>(mine.has(i.id)&&i.combinedIn===c.no&&(!i.state||i.state==='pending'))?Object.assign({},i,{state:'purchased',poNo:ci.poNo,supplier:ci.supplier||'',purchasedAt:ci.purchasedAt||now,by:ci.by||'',poApprovedBy:ci.poApprovedBy||'',fromCombined:c.no}):i);
         tx.update(d.collection('requisitions').doc(id),{items:items,stage:items.some(i=>i.state==='pending')?'procurement':'delivery',history:(r.history||[]).concat([{by:'System',role:'proc',action:'PO '+ci.poNo+' (combined '+c.no+') - items ordered, awaiting delivery',at:now}])});
       });
-      tx.update(cref,{items:(c.items||[]).map(i=>i.id===t.iid?Object.assign({},i,{mirrored:true}):i)});
+      tx.update(cref,{items:(c.items||[]).map(i=>i.id===t.iid?Object.assign({},i,{mirrored:true}):i),history:(c.history||[]).concat([{by:'System',role:'proc',action:'Project requisitions updated with PO '+ci.poNo,at:now}])});
     }else{
       const ok=ci.alloc.every(a=>{const r=snaps[a.rid],it=r&&(r.items||[]).find(i=>i.id===a.iid);return it&&it.state==='received';});
       if(!ok)return;
       const got=ci.alloc.reduce((x,a)=>{const it=(snaps[a.rid].items||[]).find(i=>i.id===a.iid);return x+(+(it.receivedQty!=null?it.receivedQty:it.qty)||0);},0);
-      tx.update(cref,{items:(c.items||[]).map(i=>i.id===t.iid?Object.assign({},i,{state:'received',receivedQty:got,receivedAt:now,receivedBy:'All projects'}):i)});
+      tx.update(cref,{items:(c.items||[]).map(i=>i.id===t.iid?Object.assign({},i,{state:'received',receivedQty:got,receivedAt:now,receivedBy:'All projects'}):i),history:(c.history||[]).concat([{by:'System',role:'proc',action:'All projects received '+ci.material,at:now}])});
     }
   });
 }
