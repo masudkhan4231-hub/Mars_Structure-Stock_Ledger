@@ -11046,6 +11046,7 @@ function combList(){
    +C.map(c=>'<div class="cp-row"><div class="cp-rh"><b>'+esc(c.no)+'</b><span>'+esc(cstatus(c))+'</span></div><div class="cp-rs">'+(c.items||[]).map(i=>esc(i.material)+' '+num(i.qty)+' '+esc(i.unit)+(i.poNo?' \u2192 '+esc(i.poNo):'')).join(' \u00b7 ')+'</div>'+((c.items||[]).some(i=>i.state==='pending'&&!i.poNo)?'<div class="cp-act2"><button type="button" class="btn btn-primary" data-cp-flow="rfqOpen" data-id="'+esc(c.id)+'">New RFQ</button><button type="button" class="btn btn-secondary" data-cp-flow="csOpen" data-id="'+esc(c.id)+'">Comparative Statement</button></div>':'')+'</div>').join('')
    +'<div class="cp-act2"><button type="button" class="btn btn-secondary" data-cp-open="1">Open Track Requisition</button></div></details>';
 }
+const mc=o=>window.marsConfirm?window.marsConfirm(o):Promise.resolve(confirm((o.title||'')+'\n\n'+(o.message||'')));
 function openFlow(fn,id){
   if(role()!=='proc'){toast('RFQ, CS and PO can only be made from a Procurement login. You are signed in as '+role()+'.','error');return;}
   if(typeof window[fn]!=='function'){toast('Open Track Requisition and use the buttons there.','error');return;}
@@ -11064,7 +11065,8 @@ async function cpCreate(btn){
   if(!groups.length){toast('Those lines are no longer available.','error');SEL.clear();draw(true);return;}
   const unset=groups.filter(g=>!g.brand).length;
   const txt=groups.map(g=>'\u2022 '+g.mat+(g.brand?' ['+g.brand+']':'')+': '+num(g.total)+' '+g.unit+' ('+g.L.length+' lines)').join('\n');
-  if(!confirm('Create ONE combined purchase request?\n\n'+txt+(unset?'\n\nNote: '+unset+' group(s) have no brand set.':'')+'\n\nThese project lines will be locked into the combined request.'))return;
+  const okc=await mc({theme:'blue',icon:'box',title:'Create combined request?',message:'These project lines will be locked into one request, so they cannot be bought separately.',items:groups.map(g=>({t:g.mat,b:g.brand||'No brand',s:num(g.total)+' '+g.unit+' \u00b7 '+g.L.length+' line'+(g.L.length===1?'':'s')})),note:unset?unset+' group(s) have no brand set.':'',ok:'Create',cancel:'Cancel'});
+  if(!okc)return;
   if(btn)btn.disabled=true;
   const d=db(),yy=String(new Date().getFullYear()).slice(-2);let made='';
   try{
@@ -11088,7 +11090,8 @@ async function cpCreate(btn){
     });
     SEL.clear();toast('Created '+made+'.');
     draw(true);
-    if(confirm(made+' is ready.\n\nOpen the RFQ form now?'))setTimeout(()=>openFlow('rfqOpen',made),700);
+    const go=await mc({theme:'green',icon:'check',title:made+' created',message:'Your combined request is ready. Open the RFQ form now?',ok:'Open RFQ',cancel:'Later'});
+    if(go)setTimeout(()=>openFlow('rfqOpen',made),400);
     if(btn)btn.disabled=false;return;
   }catch(err){
     console.error(err);
@@ -11839,6 +11842,7 @@ const money=n=>Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maxi
 const qn=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:3});
 const dmy=ms=>{const d=new Date(ms);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();};
 const COL=['pink','blue','green','purple'];
+const mc=o=>window.marsConfirm?window.marsConfirm(o):Promise.resolve(confirm((o.title||'')+'\n\n'+(o.message||'')));
 let D=null,SELP='',unsub=null,watching='',DENY=false;
 const blank=prj=>({prjNo:prj,items:[],oh:0,pf:0,vat:0,rev:'Draft',revs:[]});
 
@@ -11934,7 +11938,7 @@ function itemForm(id){
     if(it)D.items[D.items.findIndex(x=>x.id===id)]=o;else D.items.push(o);
     try{await save();m.close();toast('Saved.');}catch(e){fail(e);}
   };
-  if(it)$('bqDel').onclick=async()=>{if(!confirm('Delete this item?'))return;D.items=D.items.filter(x=>x.id!==id);try{await save();m.close();toast('Deleted.');}catch(e){fail(e);}};
+  if(it)$('bqDel').onclick=async()=>{if(!(await mc({theme:'red',icon:'warn',title:'Delete this item?',message:'This cannot be undone.',ok:'Delete',cancel:'Keep'})))return;D.items=D.items.filter(x=>x.id!==id);try{await save();m.close();toast('Deleted.');}catch(e){fail(e);}};
 }
 function pctForm(){
   const d=D&&D.prjNo===SELP?D:blank(SELP);
@@ -11961,7 +11965,7 @@ function revForm(){
 }
 async function restore(k){
   const r=(D.revs||[])[k];if(!r)return;
-  if(!confirm('Restore "'+r.label+'"? The BOQ now on screen will be replaced. Save a revision first if you want to keep it.'))return;
+  if(!(await mc({theme:'blue',icon:'info',title:'Restore '+r.label+'?',message:'The BOQ now on screen will be replaced. Save a revision first if you want to keep it.',ok:'Restore',cancel:'Cancel'})))return;
   D.items=r.items.slice();D.oh=r.oh||0;D.pf=r.pf||0;D.vat=r.vat||0;D.rev=r.label;
   try{await save();toast('Restored '+r.label+'.');}catch(e){fail(e);}
 }
@@ -12055,6 +12059,54 @@ function boot(){
   setInterval(()=>{const x=$('bqSel');if(vis()&&x&&!x.options.length)draw();},2000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
+<style id="mars-confirm">
+/* ===== Styled confirm popup (extends the Mars popup cards) ===== */
+@media screen{
+.mc-card{max-width:360px}
+.mc-list{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;text-align:left;max-height:34vh;overflow-y:auto}
+.mc-it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f4f8fd;border-radius:10px;padding:10px 12px}
+.mc-it b{display:block;font-size:14px;color:#1b2340;font-weight:700;line-height:1.3}
+.mc-it span{display:block;font-size:12.5px;color:#5b6684;margin-top:2px}
+.mc-chip{flex:none;font-style:normal;font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 70%,#000)}
+.mc-note{margin:0 0 14px;padding:8px 12px;border-radius:8px;background:#fff8ea;color:#7a4a00;font-size:12.5px;line-height:1.45;text-align:left}
+.mc-card .md-btns{margin-bottom:30px}
+}
+</style>
+<script id="mars-confirm-js">
+(function(){
+  if(window.marsConfirm)return;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICONS={
+    check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
+    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+  const TH={blue:{c:'#1e88e5',w:['#eaf1fb','#dde8f6','#cfdcf0']},green:{c:'#1fa971',w:['#e8f6ef','#d9efe5','#c8e7d9']},red:{c:'#dc2626',w:['#f8eceb','#f1dedc','#e9d0cd']},purple:{c:'#7a5af0',w:['#efeafd','#e4dcfa','#d8cdf6']}};
+  const wave=t=>'<div class="md-wave"><svg viewBox="0 0 340 46" preserveAspectRatio="none"><path d="M0 22C50 4 90 4 140 20S250 36 340 12V46H0Z" fill="'+t.w[0]+'"/><path d="M0 30C60 14 110 18 170 30S280 42 340 24V46H0Z" fill="'+t.w[1]+'"/><path d="M0 38C70 30 120 32 180 38S290 46 340 34V46H0Z" fill="'+t.w[2]+'"/></svg></div>';
+  window.marsConfirm=function(o){
+    o=o||{};
+    return new Promise(resolve=>{
+      const t=TH[o.theme||'blue']||TH.blue;
+      const ov=document.createElement('div');ov.className='md-overlay';ov.setAttribute('role','alertdialog');ov.setAttribute('aria-modal','true');
+      ov.innerHTML='<div class="md-card mc-card" style="--c:'+t.c+'"><div class="md-icon">'+(ICONS[o.icon]||ICONS.info)+'</div><h3 class="md-title">'+esc(o.title||'Are you sure?')+'</h3><div class="md-line"></div>'
+        +(o.message?'<p class="md-msg">'+esc(o.message)+'</p>':'')
+        +((o.items&&o.items.length)?'<div class="mc-list">'+o.items.map(x=>'<div class="mc-it"><div><b>'+esc(x.t)+'</b>'+(x.s?'<span>'+esc(x.s)+'</span>':'')+'</div>'+(x.b?'<i class="mc-chip">'+esc(x.b)+'</i>':'')+'</div>').join('')+'</div>':'')
+        +(o.note?'<p class="mc-note">'+esc(o.note)+'</p>':'')
+        +'<div class="md-btns"><button type="button" class="md-btn ghost" data-r="0">'+esc(o.cancel||'Cancel')+'</button><button type="button" class="md-btn" data-r="1">'+esc(o.ok||'OK')+'</button></div>'+wave(t)+'</div>';
+      document.body.appendChild(ov);
+      requestAnimationFrame(()=>ov.classList.add('show'));
+      const done=v=>{ov.classList.remove('show');setTimeout(()=>ov.remove(),200);document.removeEventListener('keydown',kd);resolve(v);};
+      const kd=e=>{if(e.key==='Escape')done(false);else if(e.key==='Enter')done(true);};
+      document.addEventListener('keydown',kd);
+      ov.addEventListener('mousedown',e=>{if(e.target===ov)done(false);});
+      ov.querySelectorAll('.md-btn').forEach(b=>b.onclick=()=>done(b.dataset.r==='1'));
+      setTimeout(()=>{const b=ov.querySelector('.md-btn:not(.ghost)');if(b)b.focus();},60);
+    });
+  };
 })();
 
 </script>
