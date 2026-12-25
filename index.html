@@ -11950,10 +11950,11 @@ function itemForm(id){
 }
 function pctForm(){
   const d=D&&D.prjNo===SELP?D:blank(SELP);
-  const m=modal('<h3>Overhead, profit and VAT</h3><div class="pv-note">Applied on the sub-total. VAT is applied after overhead and profit.</div>'
+  const m=modal('<h3>Overhead, profit and VAT</h3><div class="pv-note">Applied on the sub-total. VAT is applied after overhead and profit. If your PWD rates already include the contractor\'s profit and overhead (check the introduction of the PWD Schedule of Rates), keep those two at 0.</div><button type="button" class="btn btn-secondary bq-small" id="bqPwd" style="margin-bottom:10px">Use VAT from the PWD rate schedule</button>'
    +'<div class="pv-form"><div><label class="field-label" for="bqO">Overhead %</label><input id="bqO" type="number" step="any" min="0" class="field" value="'+(+d.oh||0)+'"></div><div><label class="field-label" for="bqP">Profit %</label><input id="bqP" type="number" step="any" min="0" class="field" value="'+(+d.pf||0)+'"></div><div><label class="field-label" for="bqV">VAT / Tax %</label><input id="bqV" type="number" step="any" min="0" class="field" value="'+(+d.vat||0)+'"></div><div></div></div>'
    +'<div class="pv-acts"><button type="button" class="btn btn-primary" id="bqOk">Save</button><button type="button" class="btn btn-secondary" id="bqNo">Cancel</button></div>');
   $('bqNo').onclick=()=>m.close();
+  $('bqPwd').onclick=()=>{const mk=window.marsPwdMarkups&&window.marsPwdMarkups();if(!mk){toast('No PWD markups found. Import the PWD workbook first.','error');return;}$('bqV').value=mk.vat;toast('VAT set to '+mk.vat+'%.');};
   $('bqOk').onclick=async()=>{D=D&&D.prjNo===SELP?D:blank(SELP);D.oh=Math.max(0,+$('bqO').value||0);D.pf=Math.max(0,+$('bqP').value||0);D.vat=Math.max(0,+$('bqV').value||0);try{await save();m.close();toast('Saved.');}catch(e){fail(e);}};
 }
 function revForm(){
@@ -12196,64 +12197,138 @@ async function fileRows(f){
 
 /* =====================================================================
    PWD SCHEDULE OF RATES  (rate library, loaded by the user)
+   Items + Resources, four zone rates, headings and markups.
    ===================================================================== */
-let RS=[],RSMeta={name:'',year:'',at:0},RSN=0,rsOn=false,rsRetry=0;
+let RS=[],RSMeta={name:'',year:'',at:0,zones:[],heads:{},markups:[]},RSN=0,rsOn=false,rsRetry=0;
+const ZKEY='marsRateZone';
+const zoneIdx=()=>{let z=0;try{z=+localStorage.getItem(ZKEY)||0;}catch(e){}return Math.max(0,Math.min(Math.max((RSMeta.zones||[]).length,1)-1,z));};
+const rateOf=(r,z)=>Array.isArray(r.r)?(+r.r[Math.min(z,r.r.length-1)]||0):(+r.r||0);
 function rsStart(){
   if(rsOn||!db()||Date.now()<rsRetry)return;rsOn=true;
   db().collection('rate_schedule').orderBy('n').onSnapshot(s=>{
-    RS=[];let meta=null;RSN=s.docs.length;
-    s.docs.forEach(d=>{const x=d.data();if(!meta)meta={name:x.name||'',year:x.year||'',at:x.updatedAt||0};(x.items||[]).forEach(r=>RS.push(r));});
-    RSMeta=meta||{name:'',year:'',at:0};DENY.rate_schedule=false;redraw();
+    RS=[];const meta={name:'',year:'',at:0,zones:[],heads:{},markups:[]};RSN=s.docs.length;
+    s.docs.forEach((d,i)=>{const x=d.data();if(i===0){meta.name=x.name||'';meta.year=x.year||'';meta.at=x.updatedAt||0;}
+      if(x.zones)meta.zones=x.zones;if(x.heads)meta.heads=x.heads;if(x.markups)meta.markups=x.markups;
+      (x.items||[]).forEach(r=>RS.push(r));});
+    RSMeta=meta;DENY.rate_schedule=false;redraw();
   },e=>{rsOn=false;rsRetry=Date.now()+30000;if(e&&e.code==='permission-denied'){DENY.rate_schedule=true;redraw();}console.error('rates',e);});
 }
-function rsSearch(q,lim){
-  const t=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
-  if(!t.length)return RS.slice(0,lim||50);
-  const out=[];
-  for(let i=0;i<RS.length&&out.length<(lim||50);i++){const r=RS[i],h=((r.c||'')+' '+(r.d||'')).toLowerCase();if(t.every(x=>h.indexOf(x)>=0))out.push(r);}
+function rsSearch(q,lim,kind){
+  const t=String(q||'').toLowerCase().split(/\s+/).filter(Boolean),out=[],n=lim||50,ok=r=>!kind||(r.k||'i')===kind;
+  if(!t.length){for(let i=0;i<RS.length&&out.length<n;i++){if(ok(RS[i]))out.push(RS[i]);}return out;}
+  const seen=new Set();
+  for(let i=0;i<RS.length&&out.length<n;i++){const r=RS[i];if(!ok(r))continue;const h=r._h||(r._h=((r.c||'')+' '+(r.d||'')).toLowerCase());if(t.every(x=>h.indexOf(x)>=0)){out.push(r);seen.add(i);}}
+  for(let i=0;i<RS.length&&out.length<n;i++){if(seen.has(i))continue;const r=RS[i];if(!ok(r)||!r.f)continue;const h=r._g||(r._g=r.f.toLowerCase());if(t.every(x=>h.indexOf(x)>=0))out.push(r);}
   return out;
 }
-const rateRow=(r,pick)=>'<'+(pick?'button type="button" data-pw="pick" data-i="'+RS.indexOf(r)+'"':'div')+' class="pv-row pw-r"><div><b>'+esc(r.d)+'</b><span>'+esc([r.c,r.u].filter(Boolean).join(' \u00b7 '))+'</span></div><em>Tk '+money(r.r)+'</em></'+(pick?'button':'div')+'>';
+const head=r=>{const h=(RSMeta.heads||{})[r.p];return h?String(h).slice(0,80):'';};
+const zoneName=z=>(RSMeta.zones||[])[z]||'';
+const rateRow=(r,pick,z)=>'<button type="button" data-pw="'+(pick?'pick':'info')+'" data-i="'+RS.indexOf(r)+'" class="pv-row pw-r"><div><b>'+esc(r.d)+'</b><span>'+esc([r.c,r.u,(r.k==='r'?'Resource':'')].filter(Boolean).join(' \u00b7 '))+(head(r)?'<br>'+esc(head(r)):'')+'</span></div><em>Tk '+money(rateOf(r,z))+'</em></button>';
+const zoneSel=id=>(RSMeta.zones||[]).length>1?'<select id="'+id+'" class="field" aria-label="Zone">'+RSMeta.zones.map((n,i)=>'<option value="'+i+'"'+(i===zoneIdx()?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'';
 function pwDraw(){
   const el=$('pwBody');if(!el)return;rsStart();
+  const ni=RS.filter(r=>(r.k||'i')==='i').length,nr=RS.length-ni;
   let h=warn('rate_schedule');
-  h+='<div class="pv-card pv-blue"><div class="pv-ph"><b>'+(RS.length?esc(RSMeta.name||'Rate schedule'):'No rates loaded')+'</b>'+(RSMeta.year?chip(RSMeta.year,'blue'):'')+'</div><div class="pv-sub">'+RS.length+' rates'+(RSMeta.at?' \u00b7 updated '+new Date(RSMeta.at).toLocaleDateString('en-GB'):'')+'</div></div>';
+  h+='<div class="pv-card pv-blue"><div class="pv-ph"><b>'+(RS.length?esc(RSMeta.name||'Rate schedule'):'No rates loaded')+'</b>'+(RSMeta.year?chip(RSMeta.year,'blue'):'')+'</div><div class="pv-sub">'+ni+' work items'+(nr?' \u00b7 '+nr+' resources (labour, materials)':'')+(RSMeta.at?' \u00b7 updated '+new Date(RSMeta.at).toLocaleDateString('en-GB'):'')+'</div></div>';
   if(canRate())h+='<div class="bq-acts"><button type="button" class="btn btn-primary" data-pw="imp">Import rates</button>'+(RS.length?'<button type="button" class="btn btn-secondary" data-pw="del">Delete schedule</button>':'')+'</div>';
-  h+='<div class="pv-bar"><input id="pwQ" class="field" type="search" placeholder="Search by item code or work (e.g. brick, RCC, plaster)" aria-label="Search rates"></div><div id="pwRes"></div>';
+  h+='<div class="pv-form" style="margin-top:12px"><div style="grid-column:1/-1">'+(zoneSel('pwZ')?'<label class="field-label" for="pwZ">Zone (rates shown for)</label>'+zoneSel('pwZ'):'')+'</div><div><label class="field-label" for="pwK">Show</label><select id="pwK" class="field"><option value="">Work items and resources</option><option value="i">Work items only</option><option value="r">Resources only</option></select></div><div><label class="field-label" for="pwQ">Search</label><input id="pwQ" class="field" type="search" placeholder="e.g. brick, RCC, plaster, skilled labour" aria-label="Search rates"></div></div><div id="pwRes"></div>';
   el.innerHTML=h;pwRes();
 }
 function pwRes(){
   const el=$('pwRes');if(!el)return;
-  if(!RS.length){el.innerHTML='<div class="pv-none">'+(canRate()?'Tap "Import rates" and add your PWD Schedule of Rates (Excel or CSV).':'The rate schedule has not been loaded yet.')+'</div>';return;}
-  const q=($('pwQ')||{}).value||'',res=rsSearch(q,50);
-  el.innerHTML='<div class="pv-sum"><b>'+(q?'Results':'First rates')+'</b><span>'+res.length+(res.length===50?'+':'')+' shown</span></div>'+(res.length?res.map(r=>rateRow(r,false)).join(''):'<div class="pv-none">No match.</div>');
+  if(!RS.length){el.innerHTML='<div class="pv-none">'+(canRate()?'Tap "Import rates" and add your PWD Schedule of Rates (Excel).':'The rate schedule has not been loaded yet.')+'</div>';return;}
+  const q=($('pwQ')||{}).value||'',kind=($('pwK')||{}).value||'',res=rsSearch(q,60,kind),z=zoneIdx();
+  el.innerHTML='<div class="pv-sum"><b>'+(q?'Results':'First rates')+'</b><span>'+res.length+(res.length===60?'+':'')+' shown</span></div>'+(res.length?res.map(r=>rateRow(r,false,z)).join(''):'<div class="pv-none">No match.</div>');
+}
+function rateInfo(r){
+  const z=zoneIdx();
+  const m=modal('<h3>'+esc(r.c)+(r.k==='r'?' \u00b7 Resource':'')+'</h3><div class="pv-sub" style="margin-bottom:8px"><b style="color:#1b2340">'+esc(r.d)+'</b></div>'
+   +(head(r)?'<div class="pv-note">'+esc(head(r))+'</div>':'')
+   +(r.f&&r.f!==r.d?'<div class="sm-f"><span>Full description</span><b>'+esc(r.f)+'</b></div>':'')
+   +'<div class="bq-sm"><span>Unit</span><b>'+esc(r.u||'')+'</b></div>'
+   +(Array.isArray(r.r)&&(RSMeta.zones||[]).length>1?(RSMeta.zones||[]).map((n,i)=>'<div class="bq-sm'+(i===z?' bq-gt':'')+'"><span>'+esc(n)+'</span><b>Tk '+money(rateOf(r,i))+'</b></div>').join(''):'<div class="bq-sm bq-gt"><span>Rate</span><b>Tk '+money(rateOf(r,0))+'</b></div>')
+   +'<div class="pv-acts"><button type="button" class="btn btn-secondary" id="riX">Close</button></div>');
+  $('riX').onclick=()=>m.close();
+}
+/* --- reading the PWD workbook (4 sheets) or a plain 4-column list --- */
+function pctOf(v){const n=parseFloat(String(v==null?'':v).replace('%','').replace(/,/g,''));return isFinite(n)?n:0;}
+function parsePwd(sh){
+  const rows=nm=>sh[nm]||[],hdr=a=>(a[0]||[]).map(c=>String(c||'').trim());
+  const it=rows('Items');if(!it.length)return null;
+  const H=hdr(it),col=(re)=>H.findIndex(x=>re.test(x)),zc=H.map((x,i)=>/^rate\b/i.test(x)?i:-1).filter(i=>i>=0);
+  const iC=col(/^code$/i),iD=col(/^description$/i),iF=col(/^full description$/i),iU=col(/^unit$/i),iP=col(/^parent/i);
+  if(iC<0||iD<0||iU<0||zc.length<1)return null;
+  const zones=zc.map(i=>H[i].replace(/^rate\s*/i,'').trim()),items=[];let skipped=0;
+  for(let i=1;i<it.length;i++){
+    const r=it[i],c=String(r[iC]||'').trim(),d=String(r[iD]||'').trim();if(!c||!d)continue;
+    const rt=zc.map(k=>numOf(r[k]));if(!rt.some(x=>x>0)){skipped++;continue;}
+    const o={k:'i',c:c,d:d,u:String(r[iU]||'').trim(),r:rt};
+    const f=iF>=0?String(r[iF]||'').trim():'';if(f&&f!==d)o.f=f;
+    const p=iP>=0?String(r[iP]||'').trim():'';if(p)o.p=p;
+    items.push(o);
+  }
+  const res=rows('Resources'),RH=hdr(res),rz=RH.map((x,i)=>/^rate\b/i.test(x)?i:-1).filter(i=>i>=0),rc=RH.findIndex(x=>/^code$/i.test(x)),rd=RH.findIndex(x=>/^description$/i.test(x)),ru=RH.findIndex(x=>/^unit$/i.test(x));
+  let nres=0;
+  if(res.length&&rc>=0&&rd>=0&&rz.length){
+    for(let i=1;i<res.length;i++){const r=res[i],c=String(r[rc]||'').trim(),d=String(r[rd]||'').trim();if(!c||!d)continue;
+      const rt=rz.map(k=>numOf(r[k]));if(!rt.some(x=>x>0)){skipped++;continue;}
+      while(rt.length<zones.length)rt.push(rt[rt.length-1]);
+      items.push({k:'r',c:c,d:d,u:ru>=0?String(r[ru]||'').trim():'',r:rt.slice(0,zones.length)});nres++;}
+  }
+  const heads={},hs=rows('Headings'),HH=hdr(hs),hc=HH.findIndex(x=>/^code$/i.test(x)),hd=HH.findIndex(x=>/^description$/i.test(x));
+  if(hs.length&&hc>=0&&hd>=0)for(let i=1;i<hs.length;i++){const c=String(hs[i][hc]||'').trim(),d=String(hs[i][hd]||'').trim();if(c&&d)heads[c]=d.slice(0,160);}
+  const mk=[],ms=rows('Markups'),MH=hdr(ms),mz=MH.map((x,i)=>/^rate\b/i.test(x)?i:-1).filter(i=>i>=0);
+  for(let i=1;i<ms.length;i++){const r=ms[i];if(!r[0]||!r[1])continue;mk.push({c:String(r[0]).trim(),d:String(r[1]).trim(),v:mz.map(k=>pctOf(r[k]))});}
+  return {items:items,zones:zones,heads:heads,markups:mk,nres:nres,nitems:items.length-nres,skipped:skipped};
+}
+function parseSimple(rows){
+  let s0=0;if(rows.length&&/desc|rate|unit|code|item/i.test(rows[0].join(' '))&&!/^\d+(\.\d+)?$/.test(String(rows[0][3]||'').replace(/,/g,'')))s0=1;
+  const out=[];for(let i=s0;i<rows.length;i++){const r=rows[i],d=r[1]||'',rt=numOf(r[3]);if(!d||!(rt>0))continue;out.push({k:'i',c:r[0]||'',d:d.slice(0,300),u:r[2]||'',r:rt});}
+  return {items:out,zones:[],heads:{},markups:[],nres:0,nitems:out.length,skipped:0};
+}
+function chunkify(items,extra){
+  const out=[];let cur=[],size=0;
+  items.forEach(r=>{const n=JSON.stringify(r).length;if(cur.length&&(cur.length>=250||size+n>600000)){out.push(cur);cur=[];size=0;}cur.push(r);size+=n;});
+  if(cur.length)out.push(cur);return out;
 }
 function importRates(){
-  const m=modal('<h3>Import rate schedule</h3><div class="pv-note">Columns in this order: <b>Item code, Description, Unit, Rate</b>. Use the rate book your company follows (for example the current PWD Schedule of Rates). Check the rates after importing.</div>'
+  const m=modal('<h3>Import rate schedule</h3><div class="pv-note">Best: the PWD Schedule of Rates Excel with sheets <b>Items, Resources, Headings, Markups</b>. Four zone rates are kept. A plain list also works: <b>Item code, Description, Unit, Rate</b>.</div>'
    +'<div class="pv-form"><div><label class="field-label" for="pwN">Schedule name</label><input id="pwN" class="field" value="'+esc(RSMeta.name||'PWD Schedule of Rates')+'"></div><div><label class="field-label" for="pwY">Year / edition</label><input id="pwY" class="field" value="'+esc(RSMeta.year||'')+'" placeholder="e.g. 2022"></div></div>'
    +'<label class="field-label" for="pwF">Excel (.xlsx) or CSV file</label><input id="pwF" type="file" accept=".xlsx,.xls,.csv" class="field">'
-   +'<label class="field-label" for="pwX">Or paste rows copied from Excel</label><textarea id="pwX" class="field" rows="4"></textarea>'
+   +'<label class="field-label" for="pwX">Or paste rows copied from Excel (4 columns)</label><textarea id="pwX" class="field" rows="3"></textarea>'
    +'<label class="bq-chk"><input type="checkbox" id="pwRep" checked> Replace the current schedule</label><div id="pwPv" class="pv-note"></div>'
    +'<div class="pv-acts"><button type="button" class="btn btn-primary" id="pwOk">Import</button><button type="button" class="btn btn-secondary" id="pwNo">Cancel</button></div>');
-  let rows=[];
-  const items=()=>{let s0=0;if(rows.length&&/desc|rate|unit|code|item/i.test(rows[0].join(' '))&&!/^\d+(\.\d+)?$/.test(String(rows[0][3]||'').replace(/,/g,'')))s0=1;
-    const out=[];for(let i=s0;i<rows.length;i++){const r=rows[i],d=r[1]||'',rt=numOf(r[3]);if(!d||!(rt>0))continue;out.push({c:r[0]||'',d:d.slice(0,300),u:r[2]||'',r:rt});}return out;};
-  const show=()=>{$('pwPv').textContent=rows.length?(items().length+' rates found.'):'';};
-  $('pwX').oninput=()=>{rows=textRows($('pwX').value);show();};
-  $('pwF').onchange=async()=>{const f=$('pwF').files[0];if(!f)return;try{rows=await fileRows(f);show();}catch(e){toast(e.message||'Could not read that file.','error');}};
+  let parsed=null;
+  const show=()=>{$('pwPv').textContent=parsed?(parsed.nitems+' work items'+(parsed.nres?', '+parsed.nres+' resources':'')+(parsed.zones.length?', '+parsed.zones.length+' zones':'')+(parsed.markups.length?', '+parsed.markups.length+' markups':'')+(parsed.skipped?' ('+parsed.skipped+' rows without a rate were skipped)':'')+'.'):'';};
+  $('pwX').oninput=()=>{const r=textRows($('pwX').value);parsed=r.length?parseSimple(r):null;show();};
+  $('pwF').onchange=async()=>{
+    const f=$('pwF').files[0];if(!f)return;
+    try{
+      if(/\.csv$/i.test(f.name)){parsed=parseSimple(textRows(await f.text()));}
+      else{
+        if(typeof XLSX==='undefined')throw new Error('Excel reader is not loaded. Save as CSV, or paste the rows.');
+        const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),sh={};
+        wb.SheetNames.forEach(n=>{sh[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}).map(r=>r.map(c=>c==null?'':c));});
+        parsed=parsePwd(sh);
+        if(!parsed){const first=(sh[wb.SheetNames[0]]||[]).map(r=>r.map(c=>String(c).trim())).filter(r=>r.some(c=>c));parsed=parseSimple(first);}
+      }
+      show();
+    }catch(e){parsed=null;show();toast(e.message||'Could not read that file.','error');}
+  };
   $('pwNo').onclick=()=>m.close();
   $('pwOk').onclick=async()=>{
-    const it=items();if(!it.length){toast('No rates found. Check the column order (code, description, unit, rate).','error');return;}
+    if(!parsed||!parsed.items.length){toast('No rates found. Check the file.','error');return;}
     const btn=$('pwOk');btn.disabled=true;
     try{
       const rep=$('pwRep').checked,name=$('pwN').value.trim()||'Rate schedule',year=$('pwY').value.trim();
-      const col=db().collection('rate_schedule');
-      let start=rep?0:RSN;
-      let ops=[];
+      const col=db().collection('rate_schedule'),start=rep?0:RSN,chunks=chunkify(parsed.items);
+      const ops=[];
       if(rep){const old=await col.get();old.docs.forEach(d=>ops.push({t:'del',ref:d.ref}));}
-      for(let i=0;i<it.length;i+=250){const n=start+Math.floor(i/250);ops.push({t:'set',ref:col.doc('r'+String(n).padStart(4,'0')),data:{name:name,year:year,n:n,items:it.slice(i,i+250),updatedAt:Date.now(),by:who()}});}
+      chunks.forEach((it,i)=>{const n=start+i,data={name:name,year:year,n:n,items:it,updatedAt:Date.now(),by:who()};
+        if(n===0){data.zones=parsed.zones;data.heads=parsed.heads;data.markups=parsed.markups;}
+        ops.push({t:'set',ref:col.doc('r'+String(n).padStart(4,'0')),data:data});});
       for(let i=0;i<ops.length;i+=400){const b=db().batch();ops.slice(i,i+400).forEach(o=>o.t==='del'?b.delete(o.ref):b.set(o.ref,o.data));await b.commit();}
-      m.close();toast(it.length+' rates imported.');
+      m.close();toast(parsed.items.length+' rates imported.');
     }catch(e){btn.disabled=false;fail('rate_schedule',e);}
   };
 }
@@ -12261,13 +12336,22 @@ async function delRates(){
   if(!(await mc({theme:'red',icon:'warn',title:'Delete the rate schedule?',message:'All '+RS.length+' rates will be removed. You can import again later.',ok:'Delete',cancel:'Keep'})))return;
   try{const old=await db().collection('rate_schedule').get();for(let i=0;i<old.docs.length;i+=400){const b=db().batch();old.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit();}toast('Deleted.');}catch(e){fail('rate_schedule',e);}
 }
+window.marsPwdMarkups=function(){
+  const z=zoneIdx(),mk=RSMeta.markups||[],pick=re=>{const m=mk.find(x=>re.test(x.d));return m?(+m.v[Math.min(z,m.v.length-1)]||0):null;};
+  const oh=pick(/^contractor.?s overhead/i),pf=pick(/^contractor.?s profit/i),vat=pick(/^vat$/i);
+  return (oh==null&&pf==null&&vat==null)?null:{oh:oh||0,pf:pf||0,vat:vat||0};
+};
 window.marsRatePicker=function(cb){
   rsStart();
   if(!RS.length){toast('The rate schedule is empty. Import it in "PWD Schedule of Rates" first.','error');return;}
-  const m=modal('<h3>Pick a rate</h3><input id="rpQ" class="field" type="search" placeholder="Search code or work" aria-label="Search rates"><div id="rpRes" class="rp-res"></div><div class="pv-acts"><button type="button" class="btn btn-secondary" id="rpX">Close</button></div>');
-  const draw=()=>{const res=rsSearch($('rpQ').value,40);$('rpRes').innerHTML=res.length?res.map(r=>rateRow(r,true)).join(''):'<div class="pv-none">No match.</div>';};
-  $('rpQ').oninput=draw;draw();$('rpX').onclick=()=>m.close();
-  $('rpRes').onclick=e=>{const t=e.target.closest('[data-pw="pick"]');if(!t)return;const r=RS[+t.dataset.i];if(r){m.close();cb(r);}};
+  const m=modal('<h3>Pick a rate</h3>'+zoneSel('rpZ')+'<div class="pv-form"><div><select id="rpK" class="field" aria-label="Show"><option value="i">Work items</option><option value="r">Resources</option><option value="">Both</option></select></div><div><input id="rpQ" class="field" type="search" placeholder="Search code or work" aria-label="Search rates"></div></div>'
+   +'<label class="bq-chk"><input type="checkbox" id="rpF"> Add the full specification text</label><div id="rpRes" class="rp-res"></div><div class="pv-acts"><button type="button" class="btn btn-secondary" id="rpX">Close</button></div>');
+  const z=()=>$('rpZ')?+$('rpZ').value:zoneIdx();
+  const draw=()=>{const res=rsSearch($('rpQ').value,40,$('rpK').value);$('rpRes').innerHTML=res.length?res.map(r=>rateRow(r,true,z())).join(''):'<div class="pv-none">No match.</div>';};
+  $('rpQ').oninput=draw;$('rpK').onchange=draw;if($('rpZ'))$('rpZ').onchange=()=>{try{localStorage.setItem(ZKEY,$('rpZ').value);}catch(e){}draw();};
+  draw();$('rpX').onclick=()=>m.close();
+  $('rpRes').onclick=e=>{const t=e.target.closest('[data-pw="pick"]');if(!t)return;const r=RS[+t.dataset.i];if(!r)return;
+    m.close();cb({c:r.c,u:r.u||'',r:rateOf(r,z()),d:($('rpF')&&$('rpF').checked&&r.f&&r.f!==r.d)?(r.f+' \u2014 '+r.d):r.d,k:r.k||'i'});};
 };
 
 /* =====================================================================
@@ -12490,11 +12574,11 @@ function build(){
   PAGES.forEach(p=>{
     const root=$(p[1]);if(!root||root.dataset.es)return;root.dataset.es='1';
     root.innerHTML='<h2 class="section-title">'+p[3]+'</h2><div class="pv-note">'+p[4]+'</div>'+(p[6]?projBar(p[6]):'')+'<div id="'+p[2]+'"></div>';
-    root.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&/Sel$/.test(e.target.id)){SELP=e.target.value;redraw();}});
+    root.addEventListener('change',e=>{const id=e.target.id;if(id==='pwZ'){try{localStorage.setItem(ZKEY,e.target.value);}catch(x){}pwRes();}else if(id==='pwK'){pwRes();}else if(e.target.tagName==='SELECT'&&/Sel$/.test(id)){SELP=e.target.value;redraw();}});
     root.addEventListener('input',e=>{if(e.target.id==='pwQ')pwRes();});
     root.addEventListener('click',e=>{
       const t=e.target.closest('[data-pw],[data-me]');if(!t)return;
-      if(t.dataset.pw==='imp')importRates();else if(t.dataset.pw==='del')delRates();
+      if(t.dataset.pw==='imp')importRates();else if(t.dataset.pw==='del')delRates();else if(t.dataset.pw==='info'){const r=RS[+t.dataset.i];if(r)rateInfo(r);}
       else if(t.dataset.me==='norm')normForm(t.dataset.id);else if(t.dataset.me==='print')mePrint();else if(t.dataset.me==='csv')meCsv();
     });
   });
@@ -12514,10 +12598,9 @@ function boot(){
   PAGES.forEach(p=>{const s=$(p[0]);if(s)new MutationObserver(()=>{last='';tick();}).observe(s,{attributes:true,attributeFilter:['class']});});
   setInterval(tick,3000);
 }
-window.__marsEst={matKey:matKey,concrete:concrete,calcBoq:calcBoq,progressPct:progressPct,poLines:poLines,required:required,matRows:matRows,rsSearch:rsSearch,_set:function(o){if('BOQ' in o)BOQ=o.BOQ;if('EST' in o)EST=o.EST;if('RS' in o)RS=o.RS;if('SELP' in o)SELP=o.SELP;}};
+window.__marsEst={matKey:matKey,concrete:concrete,calcBoq:calcBoq,progressPct:progressPct,poLines:poLines,required:required,matRows:matRows,rsSearch:rsSearch,parsePwd:parsePwd,parseSimple:parseSimple,chunkify:chunkify,rateOf:rateOf,pctOf:pctOf,_set:function(o){if('BOQ' in o)BOQ=o.BOQ;if('EST' in o)EST=o.EST;if('RS' in o)RS=o.RS;if('SELP' in o)SELP=o.SELP;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
-
 </script>
 <script id="mars-fin-js">
 (function(){
